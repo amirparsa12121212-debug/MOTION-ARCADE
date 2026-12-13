@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/MOTION-ARCADE/',
+  base: './',
   build: { target: 'es2022' }
 });
