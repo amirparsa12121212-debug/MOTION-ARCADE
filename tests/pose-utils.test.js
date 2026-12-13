@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {visible,orderPlayers,smoothLandmarks,handRaised,normalizedHandPosition,pointInCircle} from '../src/core/pose-utils.js';
+import {visible,orderPlayers,smoothLandmarks,handRaised,normalizedHandPosition,handPoints,pointInCircle} from '../src/core/pose-utils.js';
 
 test('visibility rejects missing and low-confidence landmarks',()=>{assert.equal(visible(null),false);assert.equal(visible({x:0,y:0,visibility:.2}),false);assert.equal(visible({x:0,y:0,visibility:.9}),true)});
-test('players are ordered from left to right',()=>{const p=x=>{const a=Array(25).fill(null);a[11]={x,y:.3,visibility:1};a[12]={x:x+.02,y:.3,visibility:1};return a};assert.deepEqual(orderPlayers([p(.8),p(.2)]).map(v=>v.center.x),[.21,.81])});
+test('players are ordered from left to right',()=>{const p=x=>{const a=Array(25).fill(null);a[11]={x,y:.3,visibility:1};a[12]={x:x+.02,y:.3,visibility:1};return a};const xs=orderPlayers([p(.8),p(.2)]).map(v=>v.center.x);assert.ok(Math.abs(xs[0]-.21)<1e-9);assert.ok(Math.abs(xs[1]-.81)<1e-9)});
 test('landmark smoothing reduces sudden movement',()=>{const old=[{x:0,y:0,visibility:1}],next=[{x:1,y:1,visibility:1}];assert.equal(smoothLandmarks(old,next,.25)[0].x,.25)});
 test('raised hand is detected relative to nose',()=>{const a=Array(17).fill(null);a[0]={x:.5,y:.5,visibility:1};a[15]={x:.4,y:.2,visibility:1};assert.equal(handRaised(a),true)});
 test('hand position averages visible wrists',()=>{const a=Array(17).fill(null);a[15]={x:.2,y:.4,visibility:1};a[16]={x:.6,y:.6,visibility:1};assert.deepEqual(normalizedHandPosition(a),{x:.4,y:.5})});
 test('circle collision is bounded',()=>{assert.equal(pointInCircle({x:.5,y:.5},{x:.5,y:.5},.1),true);assert.equal(pointInCircle({x:.9,y:.9},{x:.5,y:.5},.1),false)});
+
+test('individual visible wrists remain separately trackable',()=>{const a=Array(17).fill(null);a[15]={x:.2,y:.4,visibility:1};a[16]={x:.6,y:.6,visibility:1};assert.deepEqual(handPoints(a),[{x:.2,y:.4},{x:.6,y:.6}])});
