@@ -29,7 +29,7 @@ app.innerHTML=`
 <section class="game-grid" id="games"></section>
 <section class="panel hidden" id="playPanel">
 <div class="section-head"><div><div class="eyebrow">GAME SESSION</div><h2 id="gameTitle">میدان واکنش</h2><p id="gameDesc">با حرکت بدن، هدف درخشان را لمس کن.</p></div><button class="back-btn" id="backBtn">بازگشت به بازی‌ها ←</button></div>
-<div class="modes" id="playModes"></div>
+<div class="modes" id="playModes"></div><div class="difficulty hidden" id="difficulty"><span>سطح ربات:</span><button class="mode-btn active" data-level="normal">متوسط</button><button class="mode-btn" data-level="easy">آسان</button><button class="mode-btn" data-level="hard">سخت</button></div>
 <div class="game-stage"><div class="stage-main"><div><div class="target" id="target">✦</div><h2 id="stageTitle">آماده‌ای؟</h2><p class="notice" id="stageText">برای شروع، دوربین را فعال کن و اجازه دسترسی بده.</p><button class="action-btn primary" id="startBtn">فعال‌سازی دوربین و شروع</button></div></div>
 <aside class="stage-side"><div class="camera-box"><video id="camera" autoplay playsinline muted></video><div class="camera-placeholder" id="cameraPlaceholder">تصویر دوربین پس از فعال‌سازی اینجا نمایش داده می‌شود.</div></div><div class="stats"><div class="stat"><small>امتیاز شما</small><b id="score">0</b></div><div class="stat"><small>زمان</small><b id="time">30</b></div><div class="stat"><small>بازیکن شناسایی‌شده</small><b id="players">0</b></div><div class="stat"><small>امتیاز ربات</small><b id="robotScore">0</b></div></div><div class="notice" id="cameraStatus">وضعیت: دوربین خاموش است.</div></aside></div>
 </section>
