@@ -48,3 +48,7 @@ export function pointInCircle(point,target,radius) {
   const dx=point.x-target.x,dy=point.y-target.y;
   return dx*dx+dy*dy <= radius*radius;
 }
+
+export function handPoints(landmarks, threshold = 0.55) {
+  return [landmarks?.[LANDMARK.LEFT_WRIST],landmarks?.[LANDMARK.RIGHT_WRIST]].filter(point=>visible(point,threshold)).map(point=>({x:point.x,y:point.y}));
+}
