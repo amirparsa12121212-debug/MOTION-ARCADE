@@ -99,6 +99,23 @@ export class Arena3D {
         this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
     }
   }
+    this.createPlayerAvatar();
+  }
+  createPlayerAvatar(){
+    const avatar=new THREE.Group();this.world.add(avatar);avatar.position.set(0,.08,3.8);
+    const shirt=this.material(0x1678df,.15,.4,0x0b2d62),pants=this.material(0x172b48),skin=this.material(0xc58a68),shoe=this.material(0x111827);
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),shirt);torso.position.y=.9;avatar.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),skin);head.position.y=1.38;avatar.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.165,12,8,0,Math.PI*2,0,Math.PI*.48),shoe);hair.position.y=1.44;avatar.add(hair);
+    this.avatarLimbs=[];for(const side of [-1,1]){
+      const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,3,6),pants);leg.position.set(side*.105,.34,0);avatar.add(leg);this.avatarLimbs.push(leg);
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.34,3,6),skin);arm.position.set(side*.26,.91,0);arm.rotation.z=side*.16;avatar.add(arm);this.avatarLimbs.push(arm);
+      const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.2),shoe);foot.position.set(side*.105,.08,.04);avatar.add(foot);
+    }
+    this.playerAvatar=avatar;
+  }
+  setPlayerInput(x=0,y=0){this.playerInput={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))}}
+
   resize(){
     if(!this.renderer||!this.host)return;
     const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);
