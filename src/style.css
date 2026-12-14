@@ -20,3 +20,30 @@
 @media(max-width:760px){.power-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.super-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.battle-hand{grid-template-columns:repeat(2,minmax(0,1fr))}.power-top{align-items:flex-start;flex-wrap:wrap}.combatants{gap:8px}.fighter{padding:12px 8px}.fighter>span{font-size:34px}}
 
 .power-mode-choices{max-width:1180px;margin:16px auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.power-mode-choices strong{margin-left:8px;color:#aab5d1}.power-mode-choices .mode-btn{padding:8px 13px}
+
+
+/* Full-screen game entry and camera framing */
+.arena-fullscreen{position:fixed!important;inset:0;z-index:20;overflow:auto;margin:0!important;border:0!important;border-radius:0!important;padding:clamp(14px,2.5vw,32px)!important;background:radial-gradient(ellipse at 50% 0%,#1d3158 0%,#0b1225 58%,#050914 100%)!important}
+.arena-fullscreen .game-stage{grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);min-height:calc(100vh - 190px)}
+.arena-fullscreen .stage-main{min-height:58vh}
+.arena-fullscreen .camera-box{min-height:360px}
+.arena-fullscreen .camera-box video{position:absolute;inset:0;width:100%;height:100%;min-height:360px;object-fit:cover;opacity:.13;transform:scaleX(-1)}
+#avatarLayer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.frame-guide{position:absolute;inset:7%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;pointer-events:none;color:#f5ffff;text-shadow:0 2px 12px #000}
+.frame-guide strong{font-size:clamp(16px,2vw,22px);padding:9px 16px;border:1px solid #65f5e8aa;border-radius:999px;background:#071528bb}
+.frame-guide small{font-size:11px;color:#c5f8f2}
+.frame-corners{position:absolute;inset:5% 19%;border:2px dashed #70f8e4aa;border-radius:48% 48% 18% 18%;box-shadow:0 0 25px #4ce5e144,inset 0 0 25px #4ce5e122}
+.frame-guide.ready .frame-corners{border-color:#8bff9a;box-shadow:0 0 30px #65ff8a66}
+.frame-guide.ready strong{border-color:#8bff9a;color:#aaffbb}
+.camera-placeholder{z-index:4}
+.mode-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:#030714dd;backdrop-filter:blur(16px)}
+.mode-dialog-card{position:relative;width:min(680px,100%);padding:clamp(22px,4vw,38px);border:1px solid #70f4e455;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#273c68,#111a31 70%);box-shadow:0 30px 100px #0009;text-align:center;color:#f6f8ff}
+.mode-dialog-card h2{font-size:clamp(28px,5vw,42px);margin:10px 0}
+.mode-dialog-card>p{color:#aab8d5;line-height:1.9}
+.dialog-close{position:absolute;top:12px;left:14px;width:38px;height:38px;border:1px solid #ffffff22;border-radius:50%;background:#ffffff0b;color:white;font-size:25px}
+.mode-dialog-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 16px}
+.mode-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 10px;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(145deg,#1d3153,#121a31);color:white;transition:.2s}
+.mode-choice:hover{transform:translateY(-4px);border-color:#65f5e8;box-shadow:0 12px 30px #4ce5e122}
+.mode-choice span{font-size:34px}.mode-choice strong{font-size:14px}.mode-choice small{font-size:10px;color:#82eee4;letter-spacing:1px}
+.dialog-note{font-size:12px}
+@media(max-width:760px){.arena-fullscreen .game-stage{grid-template-columns:1fr}.arena-fullscreen .stage-main{min-height:42vh}.arena-fullscreen .stage-side{display:flex}.arena-fullscreen .camera-box{min-height:340px}.mode-dialog-options{grid-template-columns:1fr}.mode-choice{flex-direction:row;justify-content:center;padding:13px}.mode-choice span{font-size:25px}}
