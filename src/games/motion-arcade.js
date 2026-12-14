@@ -116,6 +116,6 @@ export class MotionArcadeGame {
   snapshot() {
     const attempts=this.hits+this.misses;
     return {gameIndex:this.gameIndex,score:this.score,hits:this.hits,misses:this.misses,
-      accuracy:attempts?Math.round(this.hits/attempts*100):0,bestStreak:this.bestStreak,target:this.target,active:this.active};
+      accuracy:attempts?Math.round(this.hits/attempts*100):0,streak:this.streak,bestStreak:this.bestStreak,target:this.target,active:this.active};
   }
 }
