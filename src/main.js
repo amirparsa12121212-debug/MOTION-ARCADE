@@ -179,13 +179,12 @@ async function setupPose(){
   if(landmarker)return landmarker;
   const appRoot=new URL('./',document.baseURI);
   // Normalize the directory once: MediaPipe's FilesetResolver appends its own slash.
-  const wasmBase=new URL('mediapipe/wasm/',appRoot);
-  wasmBase.pathname=wasmBase.pathname.replace(/\\/+$/,'');
-  const wasmUrl=wasmBase.href.replace(/\\/+$/,'');
+  const wasmUrl=new URL('mediapipe/wasm',appRoot).href;
+  const wasmDirectoryUrl=wasmUrl.endsWith('/')?wasmUrl:wasmUrl+'/';
   const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
-    const wasmJsUrl=new URL('vision_wasm_internal.js',wasmUrl+'/').href;
-    const wasmBinaryUrl=new URL('vision_wasm_internal.wasm',wasmUrl+'/').href;
+    const wasmJsUrl=new URL('vision_wasm_internal.js',wasmDirectoryUrl).href;
+    const wasmBinaryUrl=new URL('vision_wasm_internal.wasm',wasmDirectoryUrl).href;
     const [modelResponse,wasmJsProbe,wasmBinaryProbe]=await Promise.all([
       fetch(modelUrl,{cache:'no-store'}),
       fetch(wasmJsUrl,{cache:'no-store'}),
