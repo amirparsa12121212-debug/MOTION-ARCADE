@@ -75,3 +75,41 @@ test('AI difficulty controls its reaction interval',()=>{
   assert.equal(easy.updateAI(1600,'easy'),null);
   assert.equal(hard.updateAI(1600,'hard').type,'hit');
 });
+
+
+test('tennis requires a fast swing toward the alternating target lane',()=>{
+  const game=new MotionArcadeGame({gameIndex:2,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  assert.equal(target.x,.72);
+  game.update(pose({leftWrist:{x:.2,y:target.y}}),1000);
+  const event=game.update(pose({leftWrist:{x:.72,y:target.y}}),1100);
+  assert.equal(event.type,'hit');
+});
+
+test('archery rewards holding a stable two-hand aim on target',()=>{
+  const game=new MotionArcadeGame({gameIndex:4,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  const aimed=pose({leftWrist:{x:target.x-.04,y:target.y},rightWrist:{x:target.x+.04,y:target.y}});
+  assert.equal(game.update(aimed,1000),null);
+  assert.equal(game.update(aimed,1700).type,'hit');
+});
+
+test('fruit slice requires a fast hand swipe through the target',()=>{
+  const game=new MotionArcadeGame({gameIndex:9,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  game.update(pose({leftWrist:{x:.15,y:target.y}}),1000);
+  assert.equal(game.update(pose({leftWrist:{x:target.x,y:target.y}}),1100).type,'hit');
+});
+
+test('basketball release is registered on an upward body movement with hands raised',()=>{
+  const game=new MotionArcadeGame({gameIndex:6,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  const grounded=pose({leftWrist:{x:.45,y:.1},rightWrist:{x:.55,y:.1}});
+  game.update(grounded,1000);
+  const jump=pose({leftWrist:{x:.45,y:.1},rightWrist:{x:.55,y:.1}},{23:{x:.44,y:.58},24:{x:.56,y:.58}});
+  assert.equal(game.update(jump,1100).type,'hit');
+});
