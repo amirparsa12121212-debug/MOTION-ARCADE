@@ -218,9 +218,9 @@ function startGame(){
   $('#inputStatus').textContent='کنترل لمسی فعال است • بدون دوربین';
   $('#startBtn').classList.add('hidden');
   $('#stageMain').classList.add('game-running');
-  $('#gameControls').innerHTML=selectedGame===3?boxingControls():selectedGame===14?penaltyControls():selectedGame===0?'':avatarControls();
+  $('#gameControls').innerHTML=selectedGame===3?boxingControls()+avatarControls():selectedGame===14?penaltyControls()+avatarControls():selectedGame===0?'':avatarControls();
   $('#stageText').textContent=gameInstruction(selectedGame);
-  if(selectedGame!==0&&selectedGame!==3&&selectedGame!==14)bindAvatarStick();
+  if(selectedGame!==0)bindAvatarStick();
   placeTarget('#target',motionGame1?.target||reactionPlayer1.target);
   placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):(motionGameAI?.target||reactionAI.target));
   timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);
