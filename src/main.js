@@ -4,7 +4,6 @@ import { mountCharacterSelect } from './character-select.js';
 import { ReactionGame } from './games/reaction-game.js';
 import { PenaltyKingGame } from './games/penalty-king.js';
 import { MotionArcadeGame } from './games/motion-arcade.js';
-import { BoxingGame } from './games/boxing-game.js';
 import { Arena3D } from './games/arena-3d.js';
 import { CHARACTERS } from './core/character-roster.js';
 import { characterPortrait } from './core/character-portrait.js';
@@ -202,7 +201,7 @@ function describeFailure(error){
   }
   return String(error);
 }
-function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
+function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;let x=target.x;if(selectedMode==='duo')x=selector==='#target'?x*.5:.5+x*.5;el.style.left=(x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
 function startGame(){
   if(running)return;
   running=true;score=0;aiScore=0;seconds=45;lives=3;
@@ -233,11 +232,11 @@ function gameInstruction(i){
  const prompts=['توپ را لمس کن تا شوت شود؛ جهت لمس دروازه را تعیین می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
  return prompts[i]||'هدف را لمس کن و امتیاز بگیر.';
 }
-function boxingControls(){return '<div class="touch-pad boxing-pad"><button data-action="punch-left">👊 مشت چپ</button><button data-action="guard">🛡️ گارد</button><button data-action="punch-right">👊 مشت راست</button></div>'}
+function boxingControls(){if(selectedMode==='duo')return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">P1 👊 چپ</button><button data-player="0" data-action="guard">P1 🛡️ گارد</button><button data-player="1" data-action="punch-left">P2 👊 چپ</button><button data-player="1" data-action="guard">P2 🛡️ گارد</button><button data-player="0" data-action="punch-right">P1 👊 راست</button><button data-player="1" data-action="punch-right">P2 👊 راست</button></div>';return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">👊 مشت چپ</button><button data-player="0" data-action="guard">🛡️ گارد</button><button data-player="0" data-action="punch-right">👊 مشت راست</button></div>'}
 function penaltyControls(){return '<div class="touch-pad"><button data-action="shoot">⚽ شوت</button><button data-action="keeper-left">↙ مهار چپ</button><button data-action="keeper-center">⬆ مهار وسط</button><button data-action="keeper-right">↗ مهار راست</button></div>'}
 function registerTap(event,player=0){
  if(!running)return;
- const rect=$('#stageMain').getBoundingClientRect();const point={x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))};
+ const rect=$('#stageMain').getBoundingClientRect();let localX=(event.clientX-rect.left)/rect.width;const localY=(event.clientY-rect.top)/rect.height;if(selectedMode==='duo')localX=player===0?localX*2:(localX-.5)*2;const point={x:Math.max(0,Math.min(1,localX)),y:Math.max(0,Math.min(1,localY))};
  if(selectedGame===3){boxingAction(player,'punch');return}
  if(selectedGame===14){penaltyAim=point;penaltyGame?.setAim(point);$('#stageText').textContent='نشانه انتخاب شد؛ حالا دکمه شوت را بزن.';return}
  const game=player===0?motionGame1:motionGame2;
@@ -287,7 +286,7 @@ function loseLife(){lives=Math.max(0,lives-1);$('#health').textContent='❤️'.
 function gameTick(){
  if(!running)return;const now=performance.now();
  if(selectedGame===10){reactionPlayer1.update(now);if(selectedMode==='duo')reactionPlayer2.update(now);if(selectedMode==='ai')aiTurn(now);placeTarget('#target',reactionPlayer1.target);if(selectedMode==='duo')placeTarget('#target2',reactionPlayer2.target);else if(selectedMode==='ai')placeTarget('#target2',reactionAI.target)}
- else if(motionGame1){const result=motionGame1.update(now);if(result?.type==='miss')loseLife();placeTarget('#target',motionGame1.target);if(selectedMode==='duo'&&motionGame2)placeTarget('#target2',motionGame2.target);if(selectedMode==='ai'){motionGameAI?.updateAI(now,aiDifficulty);placeTarget('#target2',motionGameAI?.target)}}
+ else if(motionGame1){const result=motionGame1.update(now);if(result?.type==='miss')loseLife();placeTarget('#target',motionGame1.target);if(selectedMode==='duo'&&motionGame2){const secondResult=motionGame2.update(now);if(secondResult?.type==='miss')$('#stageText').textContent='بازیکن دوم فرصت بعدی را از دست داد.';placeTarget('#target2',motionGame2.target)}if(selectedMode==='ai')placeTarget('#target2',motionGameAI?.target)}
  if(selectedMode==='ai'&&selectedGame!==10&&selectedGame!==3&&selectedGame!==14)aiTurn(now);
  if(selectedGame===14)$('#stageText').textContent='هدف: '+Math.round(penaltyAim.x*100)+'٪ عرض دروازه • شوت '+penaltyGame.shots+'/5';
  if(selectedGame===3){$('#health').textContent=selectedMode==='solo'?'🎯 '+boxingState.hits[0]:'❤ '+boxingState.health[0]+'٪';if(selectedMode==='ai')$('#robotScore').textContent=boxingState.health[1]+'٪'}
@@ -297,7 +296,7 @@ $('#stageMain').addEventListener('pointerdown',event=>{
  const rect=$('#stageMain').getBoundingClientRect();const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
  const player=selectedMode==='duo'&&point.x>.5?1:0;registerTap(event,player);
 });
-$('#gameControls').addEventListener('click',event=>{const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(0,action)});
+$('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left'?.18:action==='keeper-right'?.82:.5;penaltyGame?.setKeeperPosition({x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
 setInterval(gameTick,80);
 function finishGame(){
  if(selectedGame===3){const hits=boxingState.hits;stopGame();$('#stageTitle').textContent='پایان مسابقه بوکس';$('#stageText').textContent='ضربه‌های ثبت‌شده: '+hits[0]+' • امتیاز: '+score;$('#startBtn').textContent='مسابقه دوباره';return}
