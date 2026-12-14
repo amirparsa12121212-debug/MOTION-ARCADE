@@ -471,6 +471,14 @@ function drawAvatar(poses){
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const point=(pose,i)=>{const p=pose[i];return p&&(p.visibility??1)>.38?{x:(1-p.x)*w,y:p.y*h}:null};
   const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+  if(selectedGame===3&&selectedMode==='duo'){
+    ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#ffb08a88';
+    [.28,.4,.52].forEach(y=>{ctx.beginPath();ctx.moveTo(0,h*y);ctx.lineTo(w,h*y);ctx.stroke()});
+    ctx.fillStyle='#171c35';ctx.fillRect(0,h*.84,w,h*.16);
+    ctx.strokeStyle='#f2a27b';ctx.lineWidth=3;ctx.strokeRect(w*.08,h*.2,w*.84,h*.64);
+    ctx.strokeStyle='#ffffff33';ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(w*.5,h*.2);ctx.lineTo(w*.5,h*.84);ctx.stroke();ctx.setLineDash([]);
+    ctx.restore();
+  }
   poses.forEach((pose,index)=>{
     const p={};[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>p[i]=point(pose,i));
     const shoulderL=p[11],shoulderR=p[12],hipL=p[23],hipR=p[24],nose=p[0];
