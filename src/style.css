@@ -295,3 +295,39 @@
 .fb-camera button:disabled{opacity:.6}
 .fb-camera small{max-width:180px;color:#bce9d9;font-size:10px;line-height:1.6}
 @media(max-width:600px){.fb-camera{top:68px;right:8px;gap:6px;padding:6px}.fb-camera video{width:66px;height:54px}.fb-camera small{max-width:145px;font-size:9px}}
+
+
+/* Real two-player split-screen presentation */
+.arena-fullscreen .stage-main.duo-split{
+  background:
+    linear-gradient(90deg,rgba(8,24,43,.18) 0 49.75%,rgba(93,225,238,.95) 49.85% 50.15%,rgba(9,17,39,.2) 50.25% 100%),
+    linear-gradient(90deg,#102b43 0%,#152a48 49.7%,#211c3e 50.3%,#101b35 100%)!important;
+}
+.arena-fullscreen .stage-main.duo-split::before,
+.arena-fullscreen .stage-main.duo-split::after{
+  position:absolute;top:14px;z-index:6;display:flex;align-items:center;gap:8px;
+  padding:7px 13px;border:1px solid #65e8e899;border-radius:999px;
+  background:#061426df;color:#eaffff;font-size:11px;font-weight:900;
+  letter-spacing:.8px;box-shadow:0 5px 22px #0007;pointer-events:none;
+}
+.arena-fullscreen .stage-main.duo-split::before{content:"P1  |  PLAYER ONE";left:16px}
+.arena-fullscreen .stage-main.duo-split::after{content:"P2  |  PLAYER TWO";right:16px;border-color:#a78bff99}
+.arena-fullscreen .stage-main.duo-split .game-content{width:100%;max-width:none;padding-top:62px}
+.arena-fullscreen .stage-main.duo-split .target-wrap{
+  width:min(100%,760px);height:clamp(190px,32vh,310px);
+  border-radius:18px;
+  background:linear-gradient(90deg,rgba(72,215,221,.07) 0 49.7%,rgba(255,255,255,.1) 49.85% 50.15%,rgba(166,133,255,.08) 50.3% 100%);
+  box-shadow:inset 0 0 0 1px #ffffff18;
+}
+.arena-fullscreen .stage-main.duo-split .target-wrap .target{width:clamp(60px,8vw,100px);height:clamp(60px,8vw,100px)}
+.arena-fullscreen .stage-main.duo-split .target-wrap .target:first-child{border-color:#5cefe2;box-shadow:0 0 32px #4ce5e188}
+.arena-fullscreen .stage-main.duo-split .target-wrap .target-secondary{border-color:#b39aff;box-shadow:0 0 32px #9275ff99}
+.arena-fullscreen .stage-main.duo-split .game-controls{position:relative;z-index:7}
+.arena-fullscreen .stage-main.duo-split .penalty-pad{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.arena-fullscreen .stage-main.duo-split .role-hint{color:#d8eaff;font-size:12px;margin:8px auto}
+@media(max-width:650px){
+ .arena-fullscreen .stage-main.duo-split::before,
+ .arena-fullscreen .stage-main.duo-split::after{top:9px;padding:6px 9px;font-size:9px}
+ .arena-fullscreen .stage-main.duo-split .game-content{padding-top:48px}
+ .arena-fullscreen .stage-main.duo-split .target-wrap{height:clamp(165px,27vh,220px)}
+}
