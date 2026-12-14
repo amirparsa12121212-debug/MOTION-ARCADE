@@ -79,7 +79,7 @@ export class PlayerTracker {
     for(let ti=0;ti<retained.length;ti++) {
       for(let di=0;di<detections.length;di++) {
         const d=detections[di],track=retained[ti];
-        candidates.push({ti,di,distance:Math.hypot(track.center.x-d.center.x,track.center.y-d.center.y)});
+        const dt=Math.max(0,(now-track.lastSeen)/1000);\n        const predicted={x:track.center.x+(track.velocity?.x??0)*dt,y:track.center.y+(track.velocity?.y??0)*dt};\n        candidates.push({ti,di,distance:Math.hypot(predicted.x-d.center.x,predicted.y-d.center.y)});
       }
     }
     candidates.sort((a,b)=>a.distance-b.distance);
