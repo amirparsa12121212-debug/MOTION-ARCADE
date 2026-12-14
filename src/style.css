@@ -103,3 +103,21 @@
 .arena-fullscreen .stage-main.boxing-pov .game-content h2{color:#fff0e8;text-shadow:0 3px 22px #ff784855}
 .arena-fullscreen .stage-main.boxing-pov .frame-guide.ready{opacity:.08}
 .arena-fullscreen .stage-main.boxing-pov #avatarLayer{filter:drop-shadow(0 0 18px #ff967b66)}
+
+/* Distinct visual arenas for the 15 motion games */
+.arena-fullscreen .stage-main[data-game="0"]{background:radial-gradient(ellipse at 50% 35%,#236d55,#102e31 55%,#07121d)}
+.arena-fullscreen .stage-main[data-game="1"]{background:radial-gradient(ellipse at 50% 28%,#2c5279,#132642 58%,#07111d)}
+.arena-fullscreen .stage-main[data-game="2"]{background:radial-gradient(ellipse at 50% 35%,#286c76,#15384a 58%,#091522)}
+.arena-fullscreen .stage-main[data-game="4"]{background:radial-gradient(ellipse at 50% 35%,#5a4931,#29283a 58%,#101322)}
+.arena-fullscreen .stage-main[data-game="5"]{background:radial-gradient(ellipse at 50% 35%,#6b4c37,#33243b 58%,#0b1020)}
+.arena-fullscreen .stage-main[data-game="6"]{background:radial-gradient(ellipse at 50% 35%,#754b2d,#382c4b 58%,#0b1020)}
+.arena-fullscreen .stage-main[data-game="7"]{background:radial-gradient(ellipse at 50% 35%,#3b6b85,#1d3554 58%,#091321)}
+.arena-fullscreen .stage-main[data-game="8"]{background:radial-gradient(ellipse at 50% 35%,#4a6b45,#233b3d 58%,#09131c)}
+.arena-fullscreen .stage-main[data-game="9"]{background:radial-gradient(ellipse at 50% 35%,#7b3b50,#3e2450 58%,#100e20)}
+.arena-fullscreen .stage-main[data-game="10"]{background:radial-gradient(ellipse at 50% 35%,#285d7a,#18264c 58%,#070d1d)}
+.arena-fullscreen .stage-main[data-game="11"]{background:radial-gradient(ellipse at 50% 35%,#286c72,#173b50 58%,#08121e)}
+.arena-fullscreen .stage-main[data-game="12"]{background:radial-gradient(ellipse at 50% 35%,#245e82,#182d50 58%,#080f20)}
+.arena-fullscreen .stage-main[data-game="13"]{background:radial-gradient(ellipse at 50% 35%,#554b8b,#27264c 58%,#0b1020)}
+.arena-fullscreen .stage-main[data-game="14"]{background:radial-gradient(ellipse at 50% 35%,#2b684e,#1b3741 58%,#07121c)}
+.arena-fullscreen .stage-main.boxing-duo{background:radial-gradient(ellipse at 50% 40%,#713e42,#352238 52%,#0c1020)}
+.arena-fullscreen .stage-main.boxing-duo .target-wrap{display:none}
