@@ -133,21 +133,46 @@ export class MotionArcadeGame {
   }
   updateAI(now=0,difficulty='normal') {
     if(!this.active)return null;
-    const profile={easy:{delay:1250,accuracy:.48},normal:{delay:850,accuracy:.70},hard:{delay:560,accuracy:.88}}[difficulty]||{delay:850,accuracy:.70};
-    if(!this.aiNextAt)this.aiNextAt=this.target.createdAt+profile.delay;
+    // Each sport has its own opponent tempo and precision curve.
+    const sport=[
+      {delay:930,accuracy:.66,bonus:12}, // football
+      {delay:620,accuracy:.78,bonus:18}, // goalkeeper
+      {delay:760,accuracy:.72,bonus:14}, // tennis
+      {delay:820,accuracy:.70,bonus:12}, // boxing handled by BoxingGame
+      {delay:1350,accuracy:.58,bonus:24}, // archery
+      {delay:1180,accuracy:.64,bonus:18}, // bowling
+      {delay:1080,accuracy:.62,bonus:20}, // basketball
+      {delay:690,accuracy:.74,bonus:16}, // volleyball
+      {delay:980,accuracy:.68,bonus:14}, // obstacle run
+      {delay:570,accuracy:.76,bonus:10}, // fruit slice
+      {delay:640,accuracy:.73,bonus:12}, // reaction
+      {delay:890,accuracy:.67,bonus:16}, // ball catch
+      {delay:610,accuracy:.75,bonus:13}, // ping pong
+      {delay:720,accuracy:.71,bonus:15}  // target rush
+    ][this.gameIndex]||{delay:850,accuracy:.70,bonus:12};
+    const level={easy:{delay:1.28,accuracy:-.18},normal:{delay:1,accuracy:0},hard:{delay:.76,accuracy:.15}}[difficulty]||{delay:1,accuracy:0};
+    const delay=Math.round(sport.delay*level.delay);
+    const accuracy=clamp(sport.accuracy+level.accuracy,.2,.96);
+    if(!this.aiNextAt)this.aiNextAt=this.target.createdAt+delay;
     if(now<this.aiNextAt)return null;
     const elapsed=Math.max(0,now-this.target.createdAt);
-    const success=this.random()<profile.accuracy;
+    // Precision sports reward patient timing; reflex sports reward early reactions.
+    const earlyFactor=this.gameIndex===4||this.gameIndex===5?Math.min(1,elapsed/Math.max(1,delay)):Math.max(.55,1-elapsed/Math.max(1,this.target.expiresAt-this.target.createdAt));
+    const success=this.random()<accuracy*earlyFactor;
     let event;
     if(success){
       this.hits++;this.streak++;this.bestStreak=Math.max(this.bestStreak,this.streak);
-      this.score+=Math.max(30,100-Math.round(elapsed/35))+Math.min(40,this.streak*2);
-      event={type:'hit',score:this.score,streak:this.streak};
+      const base=Math.max(25,100-Math.round(elapsed/(this.gameIndex===4?55:38)));
+      this.score+=base+sport.bonus+Math.min(40,this.streak*2);
+      event={type:'hit',score:this.score,streak:this.streak,opponent:this.gameIndex};
     }else{
-      this.misses++;this.streak=0;event={type:'miss',score:this.score};
+      this.misses++;this.streak=0;
+      event={type:'miss',score:this.score,opponent:this.gameIndex};
     }
+    if(this.gameIndex===2||this.gameIndex===12)this.expectedSide*=-1;
     this.spawn(now);
-    this.aiNextAt=now+profile.delay;
+    // Each opponent has a distinct recovery interval after its play.
+    this.aiNextAt=now+Math.round(delay*(success?.72:1.12));
     return event;
   }
 
