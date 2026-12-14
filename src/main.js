@@ -178,12 +178,12 @@ function describeFailure(error){
 async function setupPose(){
   if(landmarker)return landmarker;
   const appRoot=new URL('./',document.baseURI);
-  const wasmUrl=new URL('mediapipe/wasm/',appRoot).href;
+  const wasmUrl=new URL('mediapipe/wasm',appRoot).href;
   const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
     const [modelResponse,wasmProbe]=await Promise.all([
       fetch(modelUrl,{cache:'force-cache'}),
-      fetch(new URL('vision_wasm_internal.wasm',wasmUrl),{cache:'force-cache'})
+      fetch(new URL('vision_wasm_internal.wasm',wasmUrl+'/').href,{cache:'force-cache'})
     ]);
     if(!modelResponse.ok)throw new Error('فایل مدل در برنامه پیدا نشد؛ HTTP '+modelResponse.status+'؛ '+modelUrl);
     if(!wasmProbe.ok)throw new Error('فایل موتور تشخیص (WASM) در برنامه پیدا نشد؛ HTTP '+wasmProbe.status);
