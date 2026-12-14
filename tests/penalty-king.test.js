@@ -40,8 +40,9 @@ test('duo mode saves a shot when the real keeper covers its aim point',()=>{
 });
 
 test('AI difficulty changes its shot-reading behavior',()=>{
-  const easy=new PenaltyKingGame({mode:'ai',difficulty:'easy',random:()=>0.5});
-  const hard=new PenaltyKingGame({mode:'ai',difficulty:'hard',random:()=>0.5});
+  const sequence=(values)=>{let i=0;return ()=>values[i++]??0.99};
+  const easy=new PenaltyKingGame({mode:'ai',difficulty:'easy',random:sequence([0.9,0.0,0.0])});
+  const hard=new PenaltyKingGame({mode:'ai',difficulty:'hard',random:sequence([0.5,0.5,0.5])});
   easy.start(); easy.setAim({x:0.5,y:0.5});
   hard.start(); hard.setAim({x:0.5,y:0.5});
   assert.equal(easy.registerKick({speed:1,now:1}).saved,false);
