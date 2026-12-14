@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 import './style.css';
+import { mountCharacterSelect } from './character-select.js';
 import { PlayerTracker, smoothLandmarks, handPoints } from './core/pose-utils.js';
 import { ReactionGame } from './games/reaction-game.js';
 import { PenaltyKingGame } from './games/penalty-king.js';
@@ -137,6 +138,7 @@ function openGame(i){
 }
 function launchGame(i,mode){
   selectedGame=i;selectedMode=mode;
+  characterHub.setGame(i);
   $('#gameTitle').textContent=games[i][1];$('#gameDesc').textContent=games[i][3];
   $('#playPanel').classList.remove('hidden');$('#playPanel').classList.add('arena-fullscreen');
   $('#playPanel').scrollIntoView({behavior:'instant',block:'start'});
@@ -149,6 +151,7 @@ function launchGame(i,mode){
 $('#backBtn').onclick=()=>{stopGame();$('#playPanel').classList.add('hidden');$('#playPanel').classList.remove('arena-fullscreen')};
 $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
+const characterHub=mountCharacterSelect({games});
 
 function describeFailure(error){
   if(error instanceof Error)return error.name+': '+(error.message||'بدون توضیح')+(error.cause?'; علت: '+describeFailure(error.cause):'');
