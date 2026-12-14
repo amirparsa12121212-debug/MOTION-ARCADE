@@ -169,6 +169,8 @@ export class Arena3D {
     }else if(this.gameIndex===0){
       const boot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.34),dark);boot.position.set(.38,-.72,-.95);boot.rotation.x=-.25;group.add(boot);
     }
+    group.traverse(object=>object.layers.set(player===0?1:2));
+    camera.layers.enable(player===0?1:2);
     this.handSway={group,baseY:group.position.y};
   }
   setMode(mode='solo'){this.mode=mode==='duo'?'duo':'solo';this.playerInputs=[{x:0,y:0},{x:0,y:0}];this.resize()}
