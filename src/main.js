@@ -37,7 +37,7 @@ app.innerHTML=`
 <div class="section-head"><div><h2>مجموعه بازی‌ها</h2><p>۱۶ بازی اختصاصی • هر بازی با سه شیوه رقابت</p></div><span class="live-pill">16 EXPERIENCES</span></div>
 <section class="game-grid" id="games"></section>
 <section class="panel hidden" id="playPanel">
-<div class="section-head"><div><div class="eyebrow">GAME SESSION</div><h2 id="gameTitle">میدان واکنش</h2><p id="gameDesc">با حرکت بدن، هدف درخشان را لمس کن.</p></div><button class="back-btn" id="backBtn">بازگشت به بازی‌ها ←</button></div>
+<div class="section-head"><div><div class="eyebrow">GAME SESSION</div><h2 id="gameTitle">میدان واکنش</h2><p id="gameDesc">با لمس صفحه، هدف درخشان را بگیر.</p></div><button class="back-btn" id="backBtn">بازگشت به بازی‌ها ←</button></div>
 <div class="modes" id="playModes"></div><div class="difficulty hidden" id="difficulty"><span>سطح ربات:</span><button class="mode-btn active" data-level="normal">متوسط</button><button class="mode-btn" data-level="easy">آسان</button><button class="mode-btn" data-level="hard">سخت</button></div>
 <div class="arena-hud" id="arenaHud">
   <div class="hud-stat health-stat"><small>جان</small><b id="health">❤️❤️❤️</b></div>
@@ -60,7 +60,7 @@ app.innerHTML=`
     </div>
   </div>
 </div>
-<div class="arena-status" id="cameraStatus">وضعیت: آمادهٔ بازی لمسی</div>
+<div class="arena-status" id="inputStatus">وضعیت: آمادهٔ بازی لمسی</div>
 </section>
 <div class="footer">MOTION ARCADE • BUILT FOR MOVEMENT • 16 UNIQUE MOTION GAMES</div>
 </main>`;
@@ -219,7 +219,7 @@ function startGame(){
   penaltyAim={x:.5,y:.5};aiNextAt=performance.now()+(aiDifficulty==='easy'?1700:aiDifficulty==='hard'?700:1100);
   $('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='45';
   $('#stageTitle').textContent='بازی شروع شد!';
-  $('#cameraStatus').textContent='کنترل لمسی فعال است • بدون دوربین';
+  $('#inputStatus').textContent='کنترل لمسی فعال است • بدون دوربین';
   $('#startBtn').classList.add('hidden');
   $('#stageMain').classList.add('game-running');
   $('#gameControls').innerHTML=selectedGame===3?boxingControls():selectedGame===14?penaltyControls():'';
@@ -296,7 +296,7 @@ $('#stageMain').addEventListener('pointerdown',event=>{
  const rect=$('#stageMain').getBoundingClientRect();const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
  const stageRect=$('#stageMain').getBoundingClientRect();const player=selectedMode==='duo'&&event.clientX>stageRect.left+stageRect.width*.5?1:0;registerTap(event,player);
 });
-$('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left' ? .18 : action==='keeper-right' ? .82 : .5;penaltyGame?.setKeeperPosition({x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
+$('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left' ? .18 : action==='keeper-right' ? .82 : .5;penaltyGame?.setKeeperPosition({x,y:.5});placeTarget('#target2',{x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
 setInterval(gameTick,80);
 function finishGame(){
  if(selectedGame===3){const hits=boxingState.hits;stopGame();$('#stageTitle').textContent='پایان مسابقه بوکس';$('#stageText').textContent='ضربه‌های ثبت‌شده: '+hits[0]+' • امتیاز: '+score;$('#startBtn').textContent='مسابقه دوباره';return}
