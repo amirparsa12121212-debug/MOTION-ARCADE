@@ -25,7 +25,7 @@ const games = [
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
-let selectedGame = 10, selectedMode = 'solo', aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
+let selectedGame = 10, selectedMode = 'solo', aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, lives=3, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
 const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
@@ -36,8 +36,29 @@ app.innerHTML=`
 <section class="panel hidden" id="playPanel">
 <div class="section-head"><div><div class="eyebrow">GAME SESSION</div><h2 id="gameTitle">میدان واکنش</h2><p id="gameDesc">با حرکت بدن، هدف درخشان را لمس کن.</p></div><button class="back-btn" id="backBtn">بازگشت به بازی‌ها ←</button></div>
 <div class="modes" id="playModes"></div><div class="difficulty hidden" id="difficulty"><span>سطح ربات:</span><button class="mode-btn active" data-level="normal">متوسط</button><button class="mode-btn" data-level="easy">آسان</button><button class="mode-btn" data-level="hard">سخت</button></div>
-<div class="game-stage"><div class="stage-main"><div><div class="target-wrap"><div class="target" id="target">✦</div><div class="target target-secondary hidden" id="target2">✦</div></div><h2 id="stageTitle">آماده‌ای؟</h2><p class="notice" id="stageText">برای شروع، دوربین را فعال کن و اجازه دسترسی بده.</p><button class="action-btn primary" id="startBtn">فعال‌سازی دوربین و شروع</button></div></div>
-<aside class="stage-side"><div class="camera-box"><video id="camera" autoplay playsinline muted></video><canvas id="avatarLayer"></canvas><div class="frame-guide" id="frameGuide"><div class="frame-corners"></div><strong>داخل کادر بایست</strong><small>تمام بدن و دست‌هایت در محدوده دیده شوند</small></div><div class="camera-placeholder" id="cameraPlaceholder">برای دیدن کادر آماده‌سازی، دوربین را فعال کن.</div></div><div class="stats"><div class="stat"><small>امتیاز شما</small><b id="score">0</b></div><div class="stat"><small>زمان</small><b id="time">30</b></div><div class="stat"><small>بازیکن شناسایی‌شده</small><b id="players">0</b></div><div class="stat" id="player2Stat"><small>امتیاز بازیکن دوم</small><b id="score2">0</b></div><div class="stat" id="robotStat"><small>امتیاز ربات</small><b id="robotScore">0</b></div></div><div class="notice" id="cameraStatus">وضعیت: دوربین خاموش است.</div></aside></div>
+<div class="arena-hud" id="arenaHud">
+  <div class="hud-stat health-stat"><small>جان</small><b id="health">❤️❤️❤️</b></div>
+  <div class="hud-stat"><small>امتیاز</small><b id="score">0</b></div>
+  <div class="hud-stat"><small>زمان</small><b><span id="time">30</span><i>ثانیه</i></b></div>
+  <div class="hud-stat"><small>مرحله</small><b id="level">01</b></div>
+  <div class="hud-stat"><small id="playersLabel">بازیکن</small><b id="players">0</b></div>
+  <div class="hud-stat hidden" id="player2Stat"><small>امتیاز نفر دوم</small><b id="score2">0</b></div>
+  <div class="hud-stat hidden" id="robotStat"><small>امتیاز ربات</small><b id="robotScore">0</b></div>
+</div>
+<div class="game-stage">
+  <div class="stage-main" id="stageMain">
+    <canvas id="avatarLayer" aria-hidden="true"></canvas>
+    <div class="frame-guide" id="frameGuide"><div class="frame-corners"></div><strong>داخل این کادر وایسا</strong><small>تمام بدن و دست‌هایت باید دیده شوند</small></div>
+    <div class="game-content">
+      <div class="target-wrap"><div class="target" id="target">✦</div><div class="target target-secondary hidden" id="target2">✦</div></div>
+      <h2 id="stageTitle">آماده‌ای؟</h2>
+      <p class="notice" id="stageText">برای شروع، دوربین را فعال کن و اجازه دسترسی بده.</p>
+      <button class="action-btn primary" id="startBtn">فعال‌سازی دوربین و شروع</button>
+    </div>
+  </div>
+  <aside class="camera-source" aria-hidden="true"><video id="camera" autoplay playsinline muted></video></aside>
+</div>
+<div class="arena-status" id="cameraStatus">وضعیت: دوربین خاموش است.</div>
 </section>
 <div class="footer">MOTION ARCADE • BUILT FOR MOVEMENT • POWER BATTLE IS A SEPARATE GAME</div>
 </main>`;
@@ -90,7 +111,7 @@ function openPowerBattle(){
 function renderModes(target){$(target).innerHTML=modes.map(m=>`<button class="mode-btn ${selectedMode===m.id?'active':''}" data-mode="${m.id}">${m.label} <small> · ${m.sub}</small></button>`).join('');$(target).querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;renderModes('#heroModes');renderModes('#playModes');updateModeInfo()})}
 function renderGames(){$('#games').innerHTML=games.map((g,i)=>`<button class="game-card" data-game="${i}" style="--glow:${['#50e5df','#7c8bff','#ff9d67'][i%3]}"><div class="game-icon">${g[0]}</div><strong>${g[1]}</strong><small>${g[2]} · سه حالت بازی</small><span class="arrow">↙</span></button>`).join('');$('#games').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(+b.dataset.game))}
 function renderDifficulty(){$('#difficulty').classList.toggle('hidden',selectedMode!=='ai');$('#difficulty').querySelectorAll('[data-level]').forEach(b=>{b.classList.toggle('active',b.dataset.level===aiDifficulty);b.onclick=()=>{aiDifficulty=b.dataset.level;renderDifficulty()}})}
-function updateModeInfo(){renderDifficulty();$('#stageText').textContent=selectedMode==='solo'?'هدف درخشان را با دست لمس کن؛ سرعت و دقتت امتیاز می‌سازد.':selectedMode==='duo'?'هر بازیکن هدف مستقل خودش را دارد؛ نفر اول در سمت چپ و نفر دوم در سمت راست بایستد.':'با ربات واکنش رقابت کن؛ ربات هم هدف مستقل و زمان واکنش متناسب با درجه سختی دارد.';$('#robotStat').classList.toggle('hidden',selectedMode!=='ai');$('#player2Stat').classList.toggle('hidden',selectedMode!=='duo');$('#target2').classList.toggle('hidden',selectedMode==='solo');$('#players').parentElement.querySelector('small').textContent=selectedMode==='duo'?'تعداد بازیکنان':'بازیکن شناسایی‌شده'}
+function updateModeInfo(){renderDifficulty();$('#stageText').textContent=selectedMode==='solo'?'هدف درخشان را با دست لمس کن؛ سرعت و دقتت امتیاز می‌سازد.':selectedMode==='duo'?'هر بازیکن هدف مستقل خودش را دارد؛ نفر اول در سمت چپ و نفر دوم در سمت راست بایستد.':'با ربات واکنش رقابت کن؛ ربات هم هدف مستقل و زمان واکنش متناسب با درجه سختی دارد.';$('#robotStat').classList.toggle('hidden',selectedMode!=='ai');$('#player2Stat').classList.toggle('hidden',selectedMode!=='duo');$('#target2').classList.toggle('hidden',selectedMode==='solo');$('#playersLabel').textContent=selectedMode==='duo'?'بازیکنان':'بازیکن شناسایی‌شده'}
 function openGame(i){
   if(i===games.length-1){selectedGame=i;openPowerBattle();return}
   const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();
@@ -129,12 +150,39 @@ $('#backBtn').onclick=()=>{stopGame();$('#playPanel').classList.add('hidden');$(
 $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
 
-async function setupPose(){if(landmarker)return landmarker;const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});return landmarker}
-async function startGame(){if(running)return;$('#startBtn').disabled=true;$('#cameraStatus').textContent='در حال آماده‌سازی دوربین و مدل تشخیص حرکت...';try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('این محیط از دوربین پشتیبانی نمی‌کند؛ برنامه را با HTTPS اجرا کن.');await setupPose();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});const video=$('#camera');video.srcObject=stream;await video.play();$('#cameraPlaceholder').classList.add('hidden');running=true;score=0;aiScore=0;seconds=30;smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#cameraStatus').textContent='خطا: '+(e.message||'دسترسی به دوربین ممکن نشد.');$('#stageText').textContent='اجازه دسترسی دوربین را بررسی کن و دوباره تلاش کن.';$('#startBtn').disabled=false}}
+async function setupPose(){
+  if(landmarker)return landmarker;
+  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
+  const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5};
+  try{landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'GPU'}})}
+  catch(gpuError){landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'CPU'}})}
+  return landmarker;
+}
+async function startGame(){
+  if(running)return;
+  const startButton=$('#startBtn');startButton.disabled=true;
+  $('#cameraStatus').textContent='در حال درخواست اجازه دوربین...';
+  $('#stageText').textContent='اجازه دوربین را تأیید کن؛ سپس بدن تو شناسایی می‌شود.';
+  try{
+    if(!window.isSecureContext&&!location.protocol.startsWith('capacitor'))throw new Error('برای دوربین باید نسخه نصب‌شده برنامه یا نشانی HTTPS را باز کنی.');
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('دسترسی دوربین در این نسخه از WebView فعال نیست. نسخه جدید برنامه را نصب کن.');
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}})}
+    catch(firstCameraError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+    const video=$('#camera');video.srcObject=stream;
+    await new Promise((resolve,reject)=>{
+      if(video.readyState>=2&&video.videoWidth){resolve();return}
+      const timeout=setTimeout(()=>reject(new Error('تصویر دوربین آماده نشد؛ برنامه را ببند و دوباره باز کن.')),10000);
+      video.onloadedmetadata=()=>{clearTimeout(timeout);resolve()};
+      video.onerror=()=>{clearTimeout(timeout);reject(new Error('خواندن تصویر دوربین ناموفق بود.'))};
+    });
+    await video.play();
+    $('#cameraStatus').textContent='دوربین روشن شد؛ در حال بارگذاری تشخیص بدن...';
+    await setupPose();
+    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#cameraStatus').textContent='خطا: '+(e.message||'دسترسی به دوربین ممکن نشد.');$('#stageText').textContent='اگر اجازه دوربین را رد کرده‌ای، از تنظیمات گوشی برای Motion Arcade دسترسی Camera را فعال کن و دوباره بزن.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره برای فعال‌سازی دوربین'}}
 function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
 function trackFrame(){if(!running)return;const video=$('#camera');if(video.readyState>=2){const result=landmarker.detectForVideo(video,performance.now());const now=performance.now();const ordered=playerTracker.update(result.landmarks||[],now);drawAvatar(result.landmarks||[]);poseCount=ordered.length;$('#players').textContent=poseCount;const currentSmooth=new Map();ordered.forEach(p=>currentSmooth.set(p.id,smoothLandmarks(smoothById.get(p.id),p.landmarks)));currentSmooth.forEach((landmarks,id)=>smoothById.set(id,landmarks));smoothPlayers=[currentSmooth.get(1)||null,currentSmooth.get(2)||null];if(selectedMode==='duo'&&poseCount<2){$('#cameraStatus').textContent='برای بازی دونفره، هر دو نفر باید هم‌زمان در کادر دیده شوند.'}else if(poseCount){$('#cameraStatus').textContent='ردیابی فعال • '+poseCount+' نفر شناسایی شدند.'}
 if(selectedGame===14&&penaltyGame){runPenaltyFrame(now);raf=requestAnimationFrame(trackFrame);return}if(selectedGame!==10&&motionGame1){runMotionFrame(now);raf=requestAnimationFrame(trackFrame);return}
-const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));if(reactionPlayer1){reactionPlayer1.update(now);let firstHit=false;for(const hand of hands1){if(reactionPlayer1.hit(hand,now)){firstHit=true;break}}if(firstHit){score=reactionPlayer1.score;$('#score').textContent=score;$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}placeTarget('#target',reactionPlayer1.target)}
+const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));if(reactionPlayer1){const reactionUpdate=reactionPlayer1.update(now);if(reactionUpdate?.expired)loseLife();let firstHit=false;for(const hand of hands1){if(reactionPlayer1.hit(hand,now)){firstHit=true;break}}if(firstHit){score=reactionPlayer1.score;$('#score').textContent=score;$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}placeTarget('#target',reactionPlayer1.target)}
 if(selectedMode==='duo'&&smoothPlayers[1]){const hands2=handPoints(smoothPlayers[1]).map(hand=>({x:1-hand.x,y:hand.y}));reactionPlayer2.update(now);let secondHit=false;for(const hand of hands2){if(reactionPlayer2.hit(hand,now)){secondHit=true;break}}if(secondHit){$('#score2').textContent=reactionPlayer2.score;$('#target2').classList.add('hit');setTimeout(()=>$('#target2')?.classList.remove('hit'),120)}placeTarget('#target2',reactionPlayer2.target)}
 if(selectedMode==='ai'&&reactionAI){reactionAI.update(now);if(now>=aiNextAt&&reactionAI.target){const accuracy=aiDifficulty==='easy'?.42:aiDifficulty==='hard'?.88:.67;const hit=Math.random()<accuracy;const error=hit?reactionAI.target.radius*.55:.19;const angle=Math.random()*Math.PI*2;reactionAI.hit({x:Math.max(0,Math.min(1,reactionAI.target.x+Math.cos(angle)*error)),y:Math.max(0,Math.min(1,reactionAI.target.y+Math.sin(angle)*error))},now);aiScore=reactionAI.score;$('#robotScore').textContent=aiScore;const delay=aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900;aiNextAt=now+delay}placeTarget('#target2',reactionAI.target)}
 }raf=requestAnimationFrame(trackFrame)}
@@ -142,7 +190,7 @@ function runMotionFrame(now){
   const first=smoothPlayers[0],second=smoothPlayers[1];
   if(first){
     const event=motionGame1.update(first,now);
-    if(event?.type==='hit'){$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}
+    if(event?.type==='hit'){$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}else if(event?.type==='miss')loseLife();
     const state=motionGame1.snapshot();score=state.score;$('#score').textContent=score;placeTarget('#target',state.target);
   }
   if(selectedMode==='duo'&&second&&motionGame2){
@@ -184,6 +232,7 @@ function runPenaltyFrame(now){
     if(speed>1.15&&penaltyGame.phase==='aiming'){
       const shot=penaltyGame.registerKick({speed,now});
       if(shot){
+        if(!shot.goal)loseLife();
         $('#score').textContent=penaltyGame.score;
         $('#stageTitle').textContent=shot.goal?'گل شد! ⚽':'مهار شد!';
         $('#stageText').textContent=shot.goal?'ضربه دقیق بود؛ برای شوت بعدی آماده شو.':'دروازه‌بان توپ را مهار کرد؛ هدف‌گیری را تغییر بده.';
@@ -195,15 +244,16 @@ function runPenaltyFrame(now){
     }
   }else lastFootPositions[0]=null;
 }
+function loseLife(){if(lives<=0)return;lives=Math.max(0,lives-1);$('#health').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);if(lives===0&&running)finishGame()}
 function finishGame(){if(selectedGame!==14&&selectedGame!==10&&motionGame1){const result=motionGame1.finish();const second=motionGame2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان '+games[selectedGame][1];$('#stageText').textContent='امتیاز شما: '+result.score+' • دقت: '+result.accuracy+'٪ • بهترین زنجیره: '+result.bestStreak+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن';return}if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').disabled=false;$('#startBtn').textContent='شروع دوباره';return}const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
 function stopGame(){running=false;if(raf)cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#camera');if(v)v.srcObject=null;const p=$('#cameraPlaceholder');if(p)p.classList.remove('hidden');const s=$('#startBtn');if(s){s.disabled=false;s.textContent='فعال‌سازی دوربین و شروع'}smoothPlayers=[];smoothById.clear();playerTracker.reset()}
 function drawAvatar(poses){
-  const canvas=$('#avatarLayer'),video=$('#camera');
-  if(!canvas||!video)return;
-  const w=video.clientWidth||640,h=video.clientHeight||360,dpr=Math.min(devicePixelRatio||1,2);
+  const canvas=$('#avatarLayer'),video=$('#camera'),surface=$('#stageMain');
+  if(!canvas||!video||!surface)return;
+  const w=surface.clientWidth||640,h=surface.clientHeight||480,dpr=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    canvas.style.width=w+'px';canvas.style.height=h+'px';
+    canvas.style.width='100%';canvas.style.height='100%';
   }
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const point=(pose,i)=>{const p=pose[i];return p&&(p.visibility??1)>.38?{x:(1-p.x)*w,y:p.y*h}:null};
@@ -232,7 +282,7 @@ function drawAvatar(poses){
     }
     ctx.restore();
   });
-  $('#frameGuide')?.classList.toggle('ready',poses.length>0);
+  $('#frameGuide')?.classList.toggle('ready',poses.length>0);if(poses.length)$('#stageText').textContent='بدن شناسایی شد! حرکت کن و هدف‌ها را بگیر.';
 }
 window.addEventListener('beforeunload',stopGame);
 
