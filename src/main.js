@@ -395,11 +395,16 @@ function drawBoxingPOV(pose,state,now,opponent){
   for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w/2,h*.45,90+i*42,35+i*22,0,0,Math.PI*2);ctx.stroke()}
   if(opponent){
     const x=w*(state.aiGuard?.x||.5),y=h*(state.aiGuard?.y||.42);
-    ctx.shadowColor='#ff668c';ctx.shadowBlur=24;ctx.fillStyle='#542b55';ctx.beginPath();ctx.ellipse(x,y+30,42,60,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f0b5a2';ctx.beginPath();ctx.arc(x,y-30,27,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#ff557c';ctx.fillRect(x-48,y+4,30,22);ctx.fillRect(x+18,y+4,30,22);
-    ctx.fillStyle='#e7eaff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('AI OPPONENT',x,y-68);
+    const scale=1.35-state.distance*.62;
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    ctx.shadowColor='#ff668c';ctx.shadowBlur=24;ctx.fillStyle='#542b55';ctx.beginPath();ctx.ellipse(0,30,42,60,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0b5a2';ctx.beginPath();ctx.arc(0,-30,27,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ff557c';ctx.fillRect(-48,4,30,22);ctx.fillRect(18,4,30,22);
+    ctx.restore();
+    ctx.fillStyle='#e7eaff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('AI OPPONENT',x,y-68*scale);
     ctx.fillStyle='#ff9ab3';ctx.fillRect(w*.18,h*.12,w*.64,7);ctx.fillStyle='#69f2df';ctx.fillRect(w*.18,h*.12,w*.64*(state.health[1]/100),7);
+    ctx.fillStyle='#f4f7ff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(state.distance<.36?'نزدیک':'فاصله متوسط',w/2,h*.2);
+    ctx.fillStyle='#ffffff33';ctx.fillRect(w*.32,h*.23,w*.36,5);ctx.fillStyle='#6beee4';ctx.fillRect(w*.32,h*.23,w*.36*(1-state.distance),5);
   }else{
     const x=w*.5,y=h*.35;
     ctx.shadowColor='#f4a36a';ctx.shadowBlur=26;ctx.fillStyle='#9b5b39';
