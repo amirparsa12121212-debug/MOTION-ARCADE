@@ -150,6 +150,31 @@ $('#backBtn').onclick=()=>{stopGame();$('#playPanel').classList.add('hidden');$(
 $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
 
+function describeFailure(error){
+  if(error instanceof Error)return error.name+': '+(error.message||'بدون توضیح')+(error.cause?'; علت: '+describeFailure(error.cause):'');
+  if(typeof Event!=='undefined'&&error instanceof Event){
+    const target=error.target||error.currentTarget;
+    const details=['رویداد مرورگر: '+(error.type||'نامشخص')];
+    if(error.message)details.push('پیام: '+error.message);
+    if(error.error)details.push('خطای داخلی: '+describeFailure(error.error));
+    if(target){
+      details.push('عنصر: '+(target.tagName||target.constructor?.name||'نامشخص'));
+      if(target.src||target.currentSrc)details.push('نشانی: '+(target.currentSrc||target.src));
+      if(target.href)details.push('پیوند: '+target.href);
+      if(Number.isFinite(target.status))details.push('وضعیت HTTP: '+target.status);
+    }
+    if(Number.isFinite(error.lineno))details.push('خط: '+error.lineno);
+    if(Number.isFinite(error.colno))details.push('ستون: '+error.colno);
+    return details.join(' | ');
+  }
+  if(error&&typeof error==='object'){
+    const parts=[];
+    for(const key of ['name','message','type','code','status','statusText'])if(error[key]!==undefined&&error[key]!==null)parts.push(key+': '+String(error[key]));
+    try{const json=JSON.stringify(error);if(json&&json!=='{}')parts.push(json)}catch{}
+    return parts.join(' | ')||Object.prototype.toString.call(error);
+  }
+  return String(error);
+}
 async function setupPose(){
   if(landmarker)return landmarker;
   const appRoot=new URL('./',document.baseURI);
@@ -160,17 +185,26 @@ async function setupPose(){
       fetch(modelUrl,{cache:'force-cache'}),
       fetch(new URL('vision_wasm_internal.wasm',wasmUrl),{cache:'force-cache'})
     ]);
-    if(!modelResponse.ok)throw new Error('فایل مدل در برنامه پیدا نشد؛ کد '+modelResponse.status);
-    if(!wasmProbe.ok)throw new Error('فایل موتور تشخیص (WASM) در برنامه پیدا نشد؛ کد '+wasmProbe.status);
+    if(!modelResponse.ok)throw new Error('فایل مدل در برنامه پیدا نشد؛ HTTP '+modelResponse.status+'؛ '+modelUrl);
+    if(!wasmProbe.ok)throw new Error('فایل موتور تشخیص (WASM) در برنامه پیدا نشد؛ HTTP '+wasmProbe.status);
     const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
     if(modelBytes.length<1000000)throw new Error('فایل مدل ناقص است: '+modelBytes.length+' بایت');
     const vision=await FilesetResolver.forVisionTasks(wasmUrl);
-    landmarker=await PoseLandmarker.createFromModelBuffer(vision,modelBytes);
-    await landmarker.setOptions({runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+    try{
+      landmarker=await PoseLandmarker.createFromModelBuffer(vision,modelBytes);
+      await landmarker.setOptions({runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+    }catch(bufferError){
+      landmarker=null;
+      try{
+        landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+      }catch(optionsError){
+        throw new Error('بارگذاری مدل با هر دو روش ناموفق بود. روش فایل حافظه: '+describeFailure(bufferError)+'؛ روش نشانی مدل: '+describeFailure(optionsError));
+      }
+    }
     return landmarker;
   }catch(error){
     landmarker=null;
-    throw new Error('موتور تشخیص بدن آماده نشد: '+(error?.message||String(error)));
+    throw new Error('موتور تشخیص بدن آماده نشد: '+describeFailure(error));
   }
 }
 async function startGame(){
@@ -195,7 +229,7 @@ async function startGame(){
     await video.play();
     $('#cameraStatus').textContent='دوربین روشن شد؛ در حال بارگذاری تشخیص بدن...';
     await setupPose();
-    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){const detail=e?.message||String(e);$('#cameraStatus').textContent=(stream?'دوربین روشن است؛ ':'دسترسی دوربین ناموفق بود؛ ')+detail;$('#stageText').textContent=detail+' اگر خطا مربوط به مجوز است، اجازهٔ دوربین را برای برنامه فعال کن؛ اگر مربوط به مدل یا WASM است، همین متن خطا را بفرست.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره'}}
+    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){const detail=describeFailure(e);$('#cameraStatus').textContent=(stream?'دوربین روشن است؛ ':'دسترسی دوربین ناموفق بود؛ ')+detail;$('#stageText').textContent=detail+' اگر خطا مربوط به مجوز است، اجازهٔ دوربین را برای برنامه فعال کن؛ اگر مربوط به مدل یا WASM است، همین متن خطا را بفرست.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره'}}
 function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
 function trackFrame(){
   if(!running)return;
