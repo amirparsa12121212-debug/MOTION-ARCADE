@@ -240,3 +240,14 @@
  #powerBattle .combatants .fighter{padding:9px 5px}
  #powerBattle .power-combatant-portrait{height:100px;width:80px}
 }
+
+
+/* Touch-first controls shared by every game; no camera preview or tracking overlay. */
+.game-controls{position:relative;z-index:8;width:min(100%,760px);margin:18px auto 0}
+.touch-pad{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.touch-pad button{min-width:108px;min-height:48px;padding:12px 16px;border:1px solid #65eee477;border-radius:14px;color:#efffff;background:linear-gradient(145deg,#18334d,#111c34);font-weight:800;box-shadow:0 8px 22px #0005;touch-action:manipulation}
+.touch-pad button:active{transform:scale(.96);background:linear-gradient(145deg,#246c77,#403e80)}
+.stage-main.game-running{touch-action:manipulation;cursor:pointer}
+.stage-main.game-running .game-content{pointer-events:none}
+.stage-main.game-running .target{pointer-events:none}
+#cameraStatus{color:#77f1dc}
