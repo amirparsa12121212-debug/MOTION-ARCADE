@@ -49,3 +49,47 @@
 .mode-choice span{font-size:34px}.mode-choice strong{font-size:14px}.mode-choice small{font-size:10px;color:#82eee4;letter-spacing:1px}
 .dialog-note{font-size:12px}
 @media(max-width:760px){.arena-fullscreen .game-stage{grid-template-columns:1fr}.arena-fullscreen .stage-main{min-height:42vh}.arena-fullscreen .stage-side{display:flex}.arena-fullscreen .camera-box{min-height:340px}.mode-dialog-options{grid-template-columns:1fr}.mode-choice{flex-direction:row;justify-content:center;padding:13px}.mode-choice span{font-size:25px}}
+
+
+/* Immersive arena HUD and full-screen motion avatar */
+.arena-fullscreen{display:flex;flex-direction:column;gap:12px;padding:clamp(10px,2vw,24px)!important}
+.arena-fullscreen>.section-head{flex:0 0 auto;margin:0 0 2px;align-items:center}
+.arena-fullscreen>.section-head h2{font-size:clamp(18px,2.4vw,27px)}
+.arena-fullscreen>.section-head p{font-size:11px}
+.arena-fullscreen #playModes,.arena-fullscreen #difficulty{display:none!important}
+.arena-hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;flex:0 0 auto}
+.hud-stat{min-width:0;padding:9px 13px;border:1px solid #6be9e533;border-radius:14px;background:linear-gradient(135deg,#182b46ee,#11182eee);box-shadow:0 8px 26px #0003}
+.hud-stat small{display:block;color:#aab8d2;font-size:10px;white-space:nowrap}
+.hud-stat b{display:block;margin-top:3px;font-size:clamp(17px,2vw,25px);line-height:1.35;color:#f5ffff;white-space:nowrap}
+.hud-stat b i{font-size:10px;font-style:normal;color:#aab8d2;margin-right:4px}
+.health-stat b{font-size:clamp(15px,1.8vw,22px);letter-spacing:1px}
+.arena-fullscreen .game-stage{display:block;flex:1 1 auto;min-height:0}
+.arena-fullscreen .stage-main{position:relative;isolation:isolate;width:100%;height:100%;min-height:clamp(430px,calc(100dvh - 220px),900px);overflow:hidden;border:1px solid #5ce5df44;border-radius:22px;background:radial-gradient(ellipse at 50% 38%,#183e59 0%,#101b36 52%,#070d1d 100%);box-shadow:inset 0 0 80px #55e5e511,0 16px 50px #0005}
+.arena-fullscreen #avatarLayer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 0 13px #4ce5e188)}
+.arena-fullscreen .game-content{position:relative;z-index:4;width:min(760px,94%);text-align:center;padding:24px 12px}
+.arena-fullscreen .game-content h2{font-size:clamp(25px,4vw,42px);margin:14px 0 8px;text-shadow:0 3px 20px #0009}
+.arena-fullscreen .game-content .notice{font-size:clamp(12px,1.4vw,15px);max-width:620px;margin:10px auto 18px}
+.arena-fullscreen .target-wrap{width:min(100%,650px);height:clamp(180px,30vh,300px)}
+.arena-fullscreen .target-wrap .target{width:clamp(72px,9vw,112px);height:clamp(72px,9vw,112px)}
+.arena-fullscreen .frame-guide{z-index:3;inset:5%;transition:opacity .35s ease}
+.arena-fullscreen .frame-guide.ready{opacity:.22}
+.arena-fullscreen .frame-guide.ready:hover{opacity:.9}
+.arena-fullscreen .frame-corners{inset:3% 30%;border-width:3px;border-radius:45% 45% 16% 16%}
+.arena-fullscreen .frame-guide strong{font-size:clamp(16px,2.5vw,25px)}
+.arena-fullscreen .arena-status{flex:0 0 auto;padding:7px 12px;border:1px solid #ffffff17;border-radius:12px;background:#111a2dcc;color:#9cefe7;text-align:center;font-size:12px}
+.camera-source{position:fixed!important;left:-3000px!important;top:0!important;width:640px!important;height:480px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}
+.camera-source video{display:block!important;width:640px!important;height:480px!important;object-fit:cover!important;opacity:1!important}
+@media(max-width:650px){
+ .arena-fullscreen{padding:9px!important;gap:8px}
+ .arena-fullscreen>.section-head{flex-direction:row;align-items:center}
+ .arena-fullscreen>.section-head .back-btn{padding:8px 10px;font-size:11px;white-space:nowrap}
+ .arena-hud{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .hud-stat{padding:7px 9px;border-radius:11px}
+ .hud-stat small{font-size:9px}
+ .hud-stat b{font-size:19px}
+ .arena-fullscreen .stage-main{min-height:calc(100dvh - 260px);border-radius:16px}
+ .arena-fullscreen .frame-corners{inset:5% 19%}
+ .arena-fullscreen .game-content{padding:12px 8px}
+ .arena-fullscreen .target-wrap{height:clamp(150px,26vh,220px)}
+ .arena-fullscreen .arena-status{font-size:10px}
+}
