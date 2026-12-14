@@ -1,4 +1,5 @@
 name: Build Motion Arcade APK
+# Build and test the Android package on every main-branch change
 
 on:
   push:
