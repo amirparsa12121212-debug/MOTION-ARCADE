@@ -54,7 +54,7 @@ jobs:
           source = manifest.read_text()
           marker = '<uses-permission android:name="android.permission.CAMERA" />'
           if marker not in source:
-              source = source.replace('<application', marker + '\\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\\n    <application', 1)
+              source = source.replace('<application', marker + '\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application', 1)
           manifest.write_text(source)
           activity = Path("android/app/src/main/java/com/motionarcade/app/MainActivity.java")
           activity.parent.mkdir(parents=True, exist_ok=True)
@@ -63,7 +63,6 @@ jobs:
           import android.Manifest;
           import android.content.pm.PackageManager;
           import android.os.Bundle;
-          import androidx.core.app.ActivityCompat;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
@@ -73,7 +72,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
+                      requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
                   }
               }
           }
