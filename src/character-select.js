@@ -1,4 +1,5 @@
 import { CHARACTERS, GAME_WARDROBE } from './core/character-roster.js';
+import { characterPortrait } from './core/character-portrait.js';
 import './character-select.css';
 
 const STORAGE_KEY='motion-arcade-profiles-v1';
@@ -29,8 +30,8 @@ export function mountCharacterSelect({games=[]}={}) {
     profileList.innerHTML=profiles.length?profiles.map((p,i)=>{
       const c=CHARACTERS.find(x=>x.id===p.characterId);
       return `<article class="character-profile" style="--fighter-a:${c.a};--fighter-b:${c.b}">
-        <div class="fighter-avatar"><span>${c.mark}</span></div>
-        <div class="fighter-details"><strong>${escapeHtml(p.name)}</strong><small>${c.name} • ${c.role}</small><em>قدرت: ${c.power}</em></div>
+        <div class="fighter-avatar"><img src="${characterPortrait(c)}" alt="${escapeAttr(c.name)}"></div>
+        <div class="fighter-details"><strong>${escapeHtml(p.name)}</strong><small>${c.name} • ${c.role}</small><em>شخصیت انتخاب‌شده</em></div>
         <button class="character-edit" type="button" data-edit="${i}">تغییر شخصیت</button>
         <button class="character-remove" type="button" data-remove="${i}" aria-label="حذف بازیکن">×</button>
       </article>`;
@@ -51,7 +52,7 @@ export function mountCharacterSelect({games=[]}={}) {
         <label for="fighterName">اسم بازیکن را بنویس</label>
         <input id="fighterName" maxlength="18" autocomplete="off" placeholder="مثلاً امیر" value="${current?escapeAttr(current.name):''}">
         <p class="character-prompt">حالا شخصیتت را از بین ۳۰ مبارز انتخاب کن:</p>
-        <div class="character-picker">${CHARACTERS.map(c=>`<button type="button" class="character-option ${current?.characterId===c.id?'selected':''}" data-character="${c.id}" style="--fighter-a:${c.a};--fighter-b:${c.b}"><span>${c.mark}</span><b>${c.name}</b><small>${c.role}</small></button>`).join('')}</div>
+        <div class="character-picker">${CHARACTERS.map(c=>`<button type="button" class="character-option ${current?.characterId===c.id?'selected':''}" data-character="${c.id}" style="--fighter-a:${c.a};--fighter-b:${c.b}"><img src="${characterPortrait(c)}" alt="${escapeAttr(c.name)}"><b>${c.name}</b><small>${c.role}</small></button>`).join('')}</div>
         <p class="character-error" aria-live="polite"></p>
         <button class="character-save" type="button">ذخیره بازیکن</button>
       </section>`;
@@ -78,7 +79,9 @@ export function mountCharacterSelect({games=[]}={}) {
   return {
     setGame(index){
       activeGame=index;
-      wardrobe.innerHTML=`<span>لباس اختصاصی ${escapeHtml(games[index]?.[1]||'بازی')}</span><strong>${escapeHtml(GAME_WARDROBE[index]||'لباس متناسب با بازی')}</strong>`;
+      const selected=profiles[0]&&CHARACTERS.find(c=>c.id===profiles[0].characterId);
+      const detail=index===15&&selected?'توانایی POWER BATTLE: '+selected.ability.name+' — '+selected.ability.description:(GAME_WARDROBE[index]||'لباس متناسب با بازی');
+      wardrobe.innerHTML=`<span>${index===15?'ویژگی شخصیت':'لباس اختصاصی '+escapeHtml(games[index]?.[1]||'بازی')}</span><strong>${escapeHtml(detail)}</strong>`;
       host.dataset.activeGame=String(activeGame);
     },
     getProfiles:()=>profiles.map(p=>({...p,character:CHARACTERS.find(c=>c.id===p.characterId)})),
@@ -96,7 +99,7 @@ export function mountCharacterSelect({games=[]}={}) {
           <p>بازیکن‌های این مسابقه را انتخاب کن. شخصیت انتخابی در همه بازی‌ها همراهت می‌ماند.</p>
           <div class="match-player-grid">${profiles.map((p,i)=>{const c=CHARACTERS.find(x=>x.id===p.characterId);return `
             <button type="button" class="match-player-option" data-player-index="${i}" style="--fighter-a:${c.a};--fighter-b:${c.b}">
-              <span class="match-player-avatar">${c.mark}</span><b>${escapeHtml(p.name)}</b><small>${c.name} • ${c.role}</small><em>انتخاب بازیکن</em>
+              <img class="match-player-avatar" src="${characterPortrait(c)}" alt="${escapeAttr(c.name)}"><b>${escapeHtml(p.name)}</b><small>${c.name}</small><em>انتخاب بازیکن</em>
             </button>`;}).join('')}</div>
           <p class="match-player-hint">برای این حالت ${max===2?'دو بازیکن':'یک بازیکن'} انتخاب کن.</p>
           <button class="character-save" type="button" disabled>تأیید ترکیب</button>
@@ -126,7 +129,9 @@ export function mountCharacterSelect({games=[]}={}) {
         if(selected.size!==max)return;
         const chosen=[...selected].map(index=>({...profiles[index],character:CHARACTERS.find(c=>c.id===profiles[index].characterId)}));
         close();
-        wardrobe.innerHTML=`<span>لباس اختصاصی ${escapeHtml(games[gameIndex]?.[1]||'بازی')}</span><strong>${escapeHtml(GAME_WARDROBE[gameIndex]||'لباس متناسب با بازی')}</strong>`;
+        const selectedCharacter=chosen[0]?.character;
+        const detail=gameIndex===15&&selectedCharacter?'توانایی POWER BATTLE: '+selectedCharacter.ability.name+' — '+selectedCharacter.ability.description:(GAME_WARDROBE[gameIndex]||'لباس متناسب با بازی');
+        wardrobe.innerHTML=`<span>${gameIndex===15?'ویژگی شخصیت':'لباس اختصاصی '+escapeHtml(games[gameIndex]?.[1]||'بازی')}</span><strong>${escapeHtml(detail)}</strong>`;
         onConfirm?.(chosen);
       };
       refresh();
