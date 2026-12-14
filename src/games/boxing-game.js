@@ -52,6 +52,8 @@ export class BoxingGame {
         if(blocked){this.misses[0]++;events.push({player:0,type:'blocked'});}
         else{this.score[0]+=20;this.hits[0]++;this.health[1]=Math.max(0,this.health[1]-Math.min(18,7+p1.speed*3));events.push({player:0,type:'hit'});}
         this.aiGuard={x:clamp(.2+this.random()*.6),y:.3+this.random()*.35};
+      }else if(this.mode==='duo'){
+        this.score[0]+=20;this.hits[0]++;this.health[1]=Math.max(0,this.health[1]-Math.min(18,7+p1.speed*3));events.push({player:0,type:'hit'});
       }
     }
     if(p2&&this.mode==='duo'){
