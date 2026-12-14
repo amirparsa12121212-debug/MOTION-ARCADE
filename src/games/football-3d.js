@@ -3,14 +3,14 @@ import * as THREE from 'three';
 export class Football3DGame {
   constructor(host,{mode='solo',onGoal=()=>{}}={}){
     this.host=host;this.mode=mode;this.onGoal=onGoal;this.disposed=false;
-    this.move={x:0,y:0};this.score=0;this.shots=0;this.lastShot=0;
+    this.move={x:0,y:0};this.score=0;this.shots=0;this.lastShot=0;this.footTracker=null;this.lastFootKick=0;this.footTracking=false;
     this.mount();this.build();this.resize();this.bind();this.animate();
   }
   mount(){
     this.root=document.createElement('div');this.root.className='football3d-root';
     this.root.innerHTML=`
       <div class="football3d-score"><div><small>MOTION LEAGUE</small><b id="fbScore">0 - 0</b></div><div class="fb-clock" id="fbClock">00:45</div><div><small>SHOTS</small><b id="fbShots">0</b></div></div>
-      <div class="football3d-hint">با جوی‌استیک حرکت کن؛ با دکمه شوت به سمت دروازه ضربه بزن</div>
+      <div class="football3d-hint">⚽ کنترل با پا: دوربین را روشن کن و با حرکت پا به توپ ضربه بزن؛ کنترل لمسی هم جایگزین است.</div><div class="fb-camera"><video id="fbFootVideo" playsinline muted></video><div><button id="fbCameraStart">فعال‌سازی تشخیص پا</button><small id="fbFootStatus">دوربین خاموش است</small></div></div>
       <div class="football3d-controls"><div class="fb-stick" id="fbStick"><i></i></div><div class="fb-actions"><button data-fb="sprint">سرعت</button><button class="fb-shoot" data-fb="shoot">شوت ⚽</button><button data-fb="pass">پاس</button></div></div>
       <div class="football3d-toast" id="fbToast">مسابقه شروع شد!</div>`;
     this.host.appendChild(this.root);
@@ -88,7 +88,7 @@ export class Football3DGame {
     stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});
     const release=()=>{this.move={x:0,y:0};nub.style.transform='translate(0,0)'};
     stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
-    this.root.querySelectorAll('[data-fb]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.fb;if(a==='shoot')this.shoot();if(a==='pass')this.pass();if(a==='sprint')this.sprinting=true}));
+    this.root.querySelector('#fbCameraStart').addEventListener('click',()=>this.startFootTracking());\n    this.root.querySelectorAll('[data-fb]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.fb;if(a==='shoot')this.shoot();if(a==='pass')this.pass();if(a==='sprint')this.sprinting=true}));
     this.root.querySelector('[data-fb="sprint"]').addEventListener('pointerup',()=>this.sprinting=false);
   }
   shoot(){
@@ -128,5 +128,5 @@ export class Football3DGame {
     if(this.disposed)return;this.frame=requestAnimationFrame(()=>this.animate());
     const dt=Math.min(.04,this.clock.getDelta()),t=this.clock.elapsedTime;this.update(dt,t);this.renderer.render(this.scene,this.camera);
   }
-  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);clearTimeout(this.toastTimer);this.renderer.dispose();this.scene.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()});this.root.remove()}
+  dispose(){this.disposed=true;this.footTracking=false;cancelAnimationFrame(this.frame);cancelAnimationFrame(this.footScanFrame);this.footTracker?.close();const video=this.root.querySelector('#fbFootVideo');video?.srcObject?.getTracks().forEach(track=>track.stop());clearTimeout(this.toastTimer);this.renderer.dispose();this.scene.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()});this.root.remove()}
 }
