@@ -142,6 +142,9 @@ function openGame(i){
 }
 function launchGame(i,mode,players=[]){
   selectedGame=i;selectedMode=mode;selectedProfiles=players;
+  $('#stageMain').dataset.game=String(i);
+  $('#stageMain').classList.remove('boxing-pov','boxing-duo');
+  $('#target').textContent=games[i][0];$('#target2').textContent=games[i][0];
   const lineup=$('#matchLineup');
   if(lineup)lineup.innerHTML=players.map((p,index)=>'<span class="lineup-player"><i style="--fighter-a:'+((p.character&&p.character.a)||'#4ce5e1')+';--fighter-b:'+((p.character&&p.character.b)||'#9275ff')+'">'+((p.character&&p.character.mark)||'P')+'</i><b>'+escapeHtmlText(p.name)+'</b><small>بازیکن '+(index+1)+'</small></span>').join('');
   characterHub.setGame(i);
@@ -352,6 +355,7 @@ function runBoxingFrame(now){
   $('#score').textContent=state.score[0];
   $('#score2').textContent=state.score[1];
   if(selectedMode==='solo'){
+    $('#stageMain').classList.remove('boxing-duo');
     $('#health').textContent='🎯 '+state.hits[0];
     $('#stageTitle').textContent='کیسه بوکس';
     $('#stageText').textContent='با دست‌ها مشت‌های سریع و کنترل‌شده بزن؛ برای جلو و عقب رفتن، در جای خود قدم بردار.';
