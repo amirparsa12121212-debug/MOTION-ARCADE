@@ -228,7 +228,7 @@ function startGame(){
   placeTarget('#target',motionGame1?.target||reactionPlayer1.target);
   placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):(motionGameAI?.target||reactionAI.target));
   timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);
-  if(selectedGame===0){$('#gameContent')?.classList.add('hidden');$('#target-wrap')?.classList.add('hidden');footballGame=new Football3DGame($('#stageMain'),{mode:selectedMode,onGoal:value=>{score=value;$('#score').textContent=value;}});return;}
+  if(selectedGame===0){$('.game-content')?.classList.add('hidden');$('.target-wrap')?.classList.add('hidden');footballGame=new Football3DGame($('#stageMain'),{mode:selectedMode,onGoal:value=>{score=value;$('#score').textContent=value;}});return;}
 }
 function gameInstruction(i){
  const prompts=['توپ را لمس کن تا شوت شود؛ جهت لمس دروازه را تعیین می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
@@ -311,7 +311,7 @@ function finishGame(){
  $('#stageText').textContent='امتیاز شما: '+(result?.score??score)+' • بهترین زنجیره: '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');
  $('#startBtn').textContent='دوباره بازی کن';
 }
-function stopGame(){running=false;if(timer)clearInterval(timer);timer=null;footballGame?.dispose();footballGame=null;$('#stageMain')?.querySelector('.football3d-root')?.remove();$('#gameContent')?.classList.remove('hidden');$('#target-wrap')?.classList.remove('hidden');$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
+function stopGame(){running=false;if(timer)clearInterval(timer);timer=null;footballGame?.dispose();footballGame=null;$('#stageMain')?.querySelector('.football3d-root')?.remove();$('.game-content')?.classList.remove('hidden');$('.target-wrap')?.classList.remove('hidden');$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
 // Decorative Three.js environment
 const canvas=document.querySelector('#scene');const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=8;
