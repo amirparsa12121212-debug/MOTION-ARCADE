@@ -152,11 +152,21 @@ renderModes('#heroModes');renderGames();
 
 async function setupPose(){
   if(landmarker)return landmarker;
-  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
-  const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5};
-  try{landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'GPU'}})}
-  catch(gpuError){landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'CPU'}})}
-  return landmarker;
+  const wasmUrl=new URL('mediapipe/wasm/',document.baseURI).href;
+  const modelUrl=new URL('models/pose_landmarker_lite.task',document.baseURI).href;
+  try{
+    const vision=await FilesetResolver.forVisionTasks(wasmUrl);
+    const options={baseOptions:{modelAssetPath:modelUrl},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5};
+    try{
+      landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'GPU'}});
+    }catch(gpuError){
+      landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'CPU'}});
+    }
+    return landmarker;
+  }catch(error){
+    landmarker=null;
+    throw new Error('مدل آفلاین تشخیص بدن بارگذاری نشد: '+(error?.message||String(error)));
+  }
 }
 async function startGame(){
   if(running)return;
