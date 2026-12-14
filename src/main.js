@@ -19,6 +19,7 @@ const games = [
   ['🟠','شکار توپ','Ball Catch','توپ‌های مجازی را جمع کن'],
   ['🏓','پینگ‌پنگ','Ping Pong','ضربه‌های سریع چپ و راست'],
   ['🎯','هدف‌گیری مجازی','Target Rush','هدف‌های آرکیدی را پیدا کن'],
+  ['👑','پنالتی کینگ','Penalty King','ضربه پنالتی و مهار توپ در رقابت حرکتی'],
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
@@ -86,7 +87,40 @@ function renderModes(target){$(target).innerHTML=modes.map(m=>`<button class="mo
 function renderGames(){$('#games').innerHTML=games.map((g,i)=>`<button class="game-card" data-game="${i}" style="--glow:${['#50e5df','#7c8bff','#ff9d67'][i%3]}"><div class="game-icon">${g[0]}</div><strong>${g[1]}</strong><small>${g[2]} · سه حالت بازی</small><span class="arrow">↙</span></button>`).join('');$('#games').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(+b.dataset.game))}
 function renderDifficulty(){$('#difficulty').classList.toggle('hidden',selectedMode!=='ai');$('#difficulty').querySelectorAll('[data-level]').forEach(b=>{b.classList.toggle('active',b.dataset.level===aiDifficulty);b.onclick=()=>{aiDifficulty=b.dataset.level;renderDifficulty()}})}
 function updateModeInfo(){renderDifficulty();$('#stageText').textContent=selectedMode==='solo'?'هدف درخشان را با دست لمس کن؛ سرعت و دقتت امتیاز می‌سازد.':selectedMode==='duo'?'هر بازیکن هدف مستقل خودش را دارد؛ نفر اول در سمت چپ و نفر دوم در سمت راست بایستد.':'با ربات واکنش رقابت کن؛ ربات هم هدف مستقل و زمان واکنش متناسب با درجه سختی دارد.';$('#robotStat').classList.toggle('hidden',selectedMode!=='ai');$('#player2Stat').classList.toggle('hidden',selectedMode!=='duo');$('#target2').classList.toggle('hidden',selectedMode==='solo');$('#players').parentElement.querySelector('small').textContent=selectedMode==='duo'?'تعداد بازیکنان':'بازیکن شناسایی‌شده'}
-function openGame(i){if(i===games.length-1){selectedGame=i;openPowerBattle();return}const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();selectedGame=i;selectedMode='solo';$('#gameTitle').textContent=games[i][1];$('#gameDesc').textContent=games[i][3];$('#playPanel').classList.remove('hidden');$('#playPanel').classList.add('arena-fullscreen');$('#playPanel').scrollIntoView({behavior:'instant',block:'start'});renderModes('#playModes');updateModeInfo();stopGame();$('#stageTitle').textContent='آماده‌سازی میدان';$('#stageText').textContent='حالت بازی را انتخاب کن؛ سپس دوربین را فعال کن و داخل کادر بایست.';$('#startBtn').textContent='فعال‌سازی دوربین'}
+function openGame(i){
+  if(i===games.length-1){selectedGame=i;openPowerBattle();return}
+  const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();
+  const previous=$('#modeDialog');if(previous)previous.remove();
+  const game=games[i];
+  const dialog=document.createElement('div');dialog.id='modeDialog';dialog.className='mode-dialog';
+  dialog.innerHTML=`<section class="mode-dialog-card" role="dialog" aria-modal="true" aria-labelledby="modeDialogTitle">
+    <button class="dialog-close" id="closeModeDialog" aria-label="بستن">×</button>
+    <div class="eyebrow">CHOOSE YOUR EXPERIENCE</div><h2 id="modeDialogTitle">${game[1]}</h2><p>${game[3]}</p>
+    <div class="mode-dialog-options">
+      <button class="mode-choice" data-pick-mode="solo"><span>🧍</span><strong>تک‌نفره</strong><small>SOLO</small></button>
+      <button class="mode-choice" data-pick-mode="duo"><span>👥</span><strong>دو نفره واقعی</strong><small>2 PLAYERS</small></button>
+      <button class="mode-choice" data-pick-mode="ai"><span>🤖</span><strong>رقابت با ربات</strong><small>VS AI</small></button>
+    </div>
+    <p class="dialog-note">بعد از انتخاب حالت، میدان بازی تمام‌صفحه باز می‌شود.</p>
+  </section>`;
+  $('#app').appendChild(dialog);
+  $('#closeModeDialog').onclick=()=>dialog.remove();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove()});
+  dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{
+    const mode=button.dataset.pickMode;dialog.remove();launchGame(i,mode);
+  });
+}
+function launchGame(i,mode){
+  selectedGame=i;selectedMode=mode;
+  $('#gameTitle').textContent=games[i][1];$('#gameDesc').textContent=games[i][3];
+  $('#playPanel').classList.remove('hidden');$('#playPanel').classList.add('arena-fullscreen');
+  $('#playPanel').scrollIntoView({behavior:'instant',block:'start'});
+  renderModes('#playModes');updateModeInfo();stopGame();
+  $('#stageTitle').textContent='آماده‌سازی میدان';
+  $('#stageText').textContent='دوربین را فعال کن و تمام بدنت را داخل کادر راهنما قرار بده.';
+  $('#frameGuide')?.classList.remove('ready');
+  $('#startBtn').textContent='فعال‌سازی دوربین و ورود به بازی';
+}
 $('#backBtn').onclick=()=>{stopGame();$('#playPanel').classList.add('hidden');$('#playPanel').classList.remove('arena-fullscreen')};
 $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
