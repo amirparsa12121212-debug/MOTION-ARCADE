@@ -178,15 +178,22 @@ function describeFailure(error){
 async function setupPose(){
   if(landmarker)return landmarker;
   const appRoot=new URL('./',document.baseURI);
-  const wasmUrl=new URL('mediapipe/wasm',appRoot).href;
+  // Normalize the directory once: MediaPipe's FilesetResolver appends its own slash.
+  const wasmBase=new URL('mediapipe/wasm/',appRoot);
+  wasmBase.pathname=wasmBase.pathname.replace(/\\/+$/,'');
+  const wasmUrl=wasmBase.href.replace(/\\/+$/,'');
   const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
-    const [modelResponse,wasmProbe]=await Promise.all([
-      fetch(modelUrl,{cache:'force-cache'}),
-      fetch(new URL('vision_wasm_internal.wasm',wasmUrl+'/').href,{cache:'force-cache'})
+    const wasmJsUrl=new URL('vision_wasm_internal.js',wasmUrl+'/').href;
+    const wasmBinaryUrl=new URL('vision_wasm_internal.wasm',wasmUrl+'/').href;
+    const [modelResponse,wasmJsProbe,wasmBinaryProbe]=await Promise.all([
+      fetch(modelUrl,{cache:'no-store'}),
+      fetch(wasmJsUrl,{cache:'no-store'}),
+      fetch(wasmBinaryUrl,{cache:'no-store'})
     ]);
     if(!modelResponse.ok)throw new Error('فایل مدل در برنامه پیدا نشد؛ HTTP '+modelResponse.status+'؛ '+modelUrl);
-    if(!wasmProbe.ok)throw new Error('فایل موتور تشخیص (WASM) در برنامه پیدا نشد؛ HTTP '+wasmProbe.status);
+    if(!wasmJsProbe.ok)throw new Error('فایل JavaScript موتور تشخیص پیدا نشد؛ HTTP '+wasmJsProbe.status+'؛ '+wasmJsUrl);
+    if(!wasmBinaryProbe.ok)throw new Error('فایل WASM موتور تشخیص پیدا نشد؛ HTTP '+wasmBinaryProbe.status+'؛ '+wasmBinaryUrl);
     const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
     if(modelBytes.length<1000000)throw new Error('فایل مدل ناقص است: '+modelBytes.length+' بایت');
     const vision=await FilesetResolver.forVisionTasks(wasmUrl);
