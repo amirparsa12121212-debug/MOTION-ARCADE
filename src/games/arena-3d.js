@@ -22,6 +22,7 @@ export class Arena3D {
     this.camera2=new THREE.PerspectiveCamera(68,1,.08,100);
     this.camera2.position.set(.65,1.62,4.35);
     this.camera2.lookAt(.65,1.62,-5);
+    this.scene.add(this.camera,this.camera2);
     this.mode='solo';this.playerInputs=[{x:0,y:0},{x:0,y:0}];
     this.scene.add(new THREE.HemisphereLight(0xc8f7ff,0x10152e,2.1));
     const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-4,8,6);this.scene.add(key);
