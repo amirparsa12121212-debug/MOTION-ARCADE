@@ -77,9 +77,8 @@ export class PlayerTracker {
     const retained=this.tracks.filter(track=>now-track.lastSeen<=this.graceMs);
     const candidates=[];
     for(let ti=0;ti<retained.length;ti++) {
-      const track=retained[ti];
       for(let di=0;di<detections.length;di++) {
-        const d=detections[di];
+        const d=detections[di],track=retained[ti];
         candidates.push({ti,di,distance:Math.hypot(track.center.x-d.center.x,track.center.y-d.center.y)});
       }
     }
@@ -91,13 +90,15 @@ export class PlayerTracker {
       matched.set(pair.di,retained[pair.ti].id);
     }
     const updatedTracks=retained.map(track=>({...track}));
+    const current=[];
     detections.forEach((d,index)=>{
       const id=matched.has(index)?matched.get(index):this.nextId++;
-      const existing=updatedTracks.find(track=>track.id===id);
       const next={id,landmarks:d.landmarks,center:d.center,lastSeen:now};
+      const existing=updatedTracks.find(track=>track.id===id);
       if(existing) Object.assign(existing,next); else updatedTracks.push(next);
+      current.push(next);
     });
     this.tracks=updatedTracks;
-    return detections.map((d,index)=>this.tracks.find(track=>track.id===(matched.get(index)??this.tracks.find(t=>t.lastSeen===now&&t.center===d.center)?.id))).filter(Boolean).sort((a,b)=>a.id-b.id);
+    return current.sort((a,b)=>a.id-b.id);
   }
 }
