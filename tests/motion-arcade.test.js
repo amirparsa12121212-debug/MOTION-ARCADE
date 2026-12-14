@@ -127,8 +127,9 @@ test('volleyball needs an overhead spike rather than a stationary touch',()=>{
   const game=new MotionArcadeGame({gameIndex:7,random:()=>.5});
   game.start(1000);
   const target=game.snapshot().target;
-  game.update(pose({leftWrist:{x:target.x,y:.58}}),1000);
-  assert.equal(game.update(pose({leftWrist:{x:target.x,y:.38}}),1100).type,'hit');
+  const shoulders={"11":{x:.42,y:.5},"12":{x:.58,y:.5}};
+  game.update(pose({leftWrist:{x:target.x,y:.58}},shoulders),1000);
+  assert.equal(game.update(pose({leftWrist:{x:target.x,y:.38}},shoulders),1100).type,'hit');
 });
 
 test('obstacle run requires a lateral torso dodge into the safe lane',()=>{
