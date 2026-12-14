@@ -56,7 +56,8 @@ export function handPoints(landmarks, threshold = 0.55) {
 
 /**
  * Keeps stable player identities when two people cross paths.
- * A short grace period tolerates a missed camera frame without swapping IDs.
+ * A short grace period tolerates missed frames; velocity prediction helps
+ * preserve IDs when players pass one another.
  */
 export class PlayerTracker {
   constructor({maxDistance=0.34,graceMs=650,maxPlayers=2}={}) {
@@ -78,24 +79,41 @@ export class PlayerTracker {
     const candidates=[];
     for(let ti=0;ti<retained.length;ti++) {
       for(let di=0;di<detections.length;di++) {
-        const d=detections[di],track=retained[ti];
-        const dt=Math.max(0,(now-track.lastSeen)/1000);\n        const predicted={x:track.center.x+(track.velocity?.x??0)*dt,y:track.center.y+(track.velocity?.y??0)*dt};\n        candidates.push({ti,di,distance:Math.hypot(predicted.x-d.center.x,predicted.y-d.center.y)});
+        const track=retained[ti],d=detections[di];
+        const dt=Math.max(0,(now-track.lastSeen)/1000);
+        const predicted={
+          x:track.center.x+(track.velocity?.x??0)*dt,
+          y:track.center.y+(track.velocity?.y??0)*dt
+        };
+        candidates.push({ti,di,distance:Math.hypot(predicted.x-d.center.x,predicted.y-d.center.y)});
       }
     }
     candidates.sort((a,b)=>a.distance-b.distance);
     const usedTracks=new Set(),usedDetections=new Set(),matched=new Map();
     for(const pair of candidates) {
       if(pair.distance>this.maxDistance||usedTracks.has(pair.ti)||usedDetections.has(pair.di)) continue;
-      usedTracks.add(pair.ti);usedDetections.add(pair.di);
+      usedTracks.add(pair.ti);
+      usedDetections.add(pair.di);
       matched.set(pair.di,retained[pair.ti].id);
     }
+
     const updatedTracks=retained.map(track=>({...track}));
     const current=[];
     detections.forEach((d,index)=>{
       const id=matched.has(index)?matched.get(index):this.nextId++;
-      const next={id,landmarks:d.landmarks,center:d.center,lastSeen:now};
       const existing=updatedTracks.find(track=>track.id===id);
-      if(existing) Object.assign(existing,next); else updatedTracks.push(next);
+      const dt=existing?Math.max(.001,(now-existing.lastSeen)/1000):0;
+      const measured=existing?{
+        x:(d.center.x-existing.center.x)/dt,
+        y:(d.center.y-existing.center.y)/dt
+      }:{x:0,y:0};
+      const velocity=existing?{
+        x:(existing.velocity?.x??measured.x)*.55+measured.x*.45,
+        y:(existing.velocity?.y??measured.y)*.55+measured.y*.45
+      }:measured;
+      const next={id,landmarks:d.landmarks,center:d.center,lastSeen:now,velocity};
+      if(existing) Object.assign(existing,next);
+      else updatedTracks.push(next);
       current.push(next);
     });
     this.tracks=updatedTracks;
