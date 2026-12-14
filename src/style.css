@@ -93,3 +93,5 @@
  .arena-fullscreen .target-wrap{height:clamp(150px,26vh,220px)}
  .arena-fullscreen .arena-status{font-size:10px}
 }
+
+.arena-fullscreen .frame-guide{justify-content:flex-start;padding-top:clamp(22px,5vh,48px)}
