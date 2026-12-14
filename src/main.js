@@ -122,7 +122,15 @@ function renderGames(){$('#games').innerHTML=games.map((g,i)=>`<button class="ga
 function renderDifficulty(){$('#difficulty').classList.toggle('hidden',selectedMode!=='ai');$('#difficulty').querySelectorAll('[data-level]').forEach(b=>{b.classList.toggle('active',b.dataset.level===aiDifficulty);b.onclick=()=>{aiDifficulty=b.dataset.level;renderDifficulty()}})}
 function updateModeInfo(){renderDifficulty();$('#stageText').textContent=selectedMode==='solo'?'هدف درخشان را با دست لمس کن؛ سرعت و دقتت امتیاز می‌سازد.':selectedMode==='duo'?'هر بازیکن هدف مستقل خودش را دارد؛ نفر اول در سمت چپ و نفر دوم در سمت راست بایستد.':'با ربات واکنش رقابت کن؛ ربات هم هدف مستقل و زمان واکنش متناسب با درجه سختی دارد.';$('#robotStat').classList.toggle('hidden',selectedMode!=='ai');$('#player2Stat').classList.toggle('hidden',selectedMode!=='duo');$('#target2').classList.toggle('hidden',selectedMode==='solo');$('#playersLabel').textContent=selectedMode==='duo'?'بازیکنان':'بازیکن شناسایی‌شده'}
 function openGame(i){
-  if(i===games.length-1){selectedGame=i;openPowerBattle();return}
+  if(i===games.length-1){
+    selectedGame=i;
+    const previous=$('#modeDialog');if(previous)previous.remove();
+    const dialog=document.createElement('div');dialog.id='modeDialog';dialog.className='mode-dialog';
+    dialog.innerHTML='<section class="mode-dialog-card" role="dialog" aria-modal="true"><button class="dialog-close" id="closeModeDialog" aria-label="بستن">×</button><div class="eyebrow">POWER BATTLE</div><h2>نبرد قدرت‌ها</h2><p>حالت مسابقه و شخصیت مبارز را انتخاب کن.</p><div class="mode-dialog-options"><button class="mode-choice" data-pick-mode="solo"><span>🧍</span><strong>تک‌نفره</strong><small>SOLO</small></button><button class="mode-choice" data-pick-mode="duo"><span>👥</span><strong>دو نفره</strong><small>2 PLAYERS</small></button><button class="mode-choice" data-pick-mode="ai"><span>🤖</span><strong>با ربات</strong><small>VS AI</small></button></div></section>';
+    $('#app').appendChild(dialog);$('#closeModeDialog').onclick=()=>dialog.remove();
+    dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{const mode=button.dataset.pickMode;dialog.remove();characterHub.chooseMatchPlayers(mode,i,players=>{selectedMode=mode;selectedProfiles=players;characterHub.setGame(i);openPowerBattle()})});
+    return;
+  }
   const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();
   const previous=$('#modeDialog');if(previous)previous.remove();
   const game=games[i];
