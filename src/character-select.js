@@ -81,6 +81,56 @@ export function mountCharacterSelect({games=[]}={}) {
       host.dataset.activeGame=String(activeGame);
     },
     getProfiles:()=>profiles.map(p=>({...p,character:CHARACTERS.find(c=>c.id===p.characterId)})),
+    chooseMatchPlayers(mode,gameIndex,onConfirm){
+      if(!profiles.length){openEditor(-1);return false;}
+      const max=mode==='duo'?2:1;
+      const selected=new Set();
+      const modal=document.createElement('div');
+      modal.className='character-modal match-player-modal';
+      modal.innerHTML=`
+        <section class="character-modal-card match-player-card" role="dialog" aria-modal="true">
+          <button class="character-close" type="button" aria-label="بستن">×</button>
+          <span class="character-kicker">MATCH LINEUP</span>
+          <h2>شما کدام هستید؟</h2>
+          <p>بازیکن‌های این مسابقه را انتخاب کن. شخصیت انتخابی در همه بازی‌ها همراهت می‌ماند.</p>
+          <div class="match-player-grid">${profiles.map((p,i)=>{const c=CHARACTERS.find(x=>x.id===p.characterId);return `
+            <button type="button" class="match-player-option" data-player-index="${i}" style="--fighter-a:${c.a};--fighter-b:${c.b}">
+              <span class="match-player-avatar">${c.mark}</span><b>${escapeHtml(p.name)}</b><small>${c.name} • ${c.role}</small><em>انتخاب بازیکن</em>
+            </button>`;}).join('')}</div>
+          <p class="match-player-hint">برای این حالت ${max===2?'دو بازیکن':'یک بازیکن'} انتخاب کن.</p>
+          <button class="character-save" type="button" disabled>تأیید ترکیب</button>
+        </section>`;
+      document.body.appendChild(modal);
+      const close=()=>modal.remove();
+      modal.querySelector('.character-close').onclick=close;
+      modal.addEventListener('click',e=>{if(e.target===modal)close()});
+      const confirm=modal.querySelector('.character-save');
+      const hint=modal.querySelector('.match-player-hint');
+      const refresh=()=>{
+        confirm.disabled=selected.size!==max;
+        confirm.textContent=selected.size===max?'تأیید ترکیب و ورود به بازی':`انتخاب ${max-selected.size} بازیکن دیگر`;
+        hint.textContent=selected.size===max?'ترکیب آماده است.':'برای این حالت '+(max===2?'دو بازیکن':'یک بازیکن')+' انتخاب کن.';
+      };
+      modal.querySelectorAll('[data-player-index]').forEach(button=>button.onclick=()=>{
+        const index=Number(button.dataset.playerIndex);
+        if(selected.has(index))selected.delete(index);
+        else if(selected.size<max)selected.add(index);
+        else if(max===1){selected.clear();selected.add(index);}
+        else return;
+        button.classList.toggle('selected',selected.has(index));
+        button.querySelector('em').textContent=selected.has(index)?'انتخاب شد':'انتخاب بازیکن';
+        refresh();
+      });
+      confirm.onclick=()=>{
+        if(selected.size!==max)return;
+        const chosen=[...selected].map(index=>({...profiles[index],character:CHARACTERS.find(c=>c.id===profiles[index].characterId)}));
+        close();
+        wardrobe.innerHTML=`<span>لباس اختصاصی ${escapeHtml(games[gameIndex]?.[1]||'بازی')}</span><strong>${escapeHtml(GAME_WARDROBE[gameIndex]||'لباس متناسب با بازی')}</strong>`;
+        onConfirm?.(chosen);
+      };
+      refresh();
+      return true;
+    },
     openEditor
   };
 }
