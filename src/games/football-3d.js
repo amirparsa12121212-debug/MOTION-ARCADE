@@ -88,7 +88,8 @@ export class Football3DGame {
     stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});
     const release=()=>{this.move={x:0,y:0};nub.style.transform='translate(0,0)'};
     stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
-    this.root.querySelector('#fbCameraStart').addEventListener('click',()=>this.startFootTracking());\n    this.root.querySelectorAll('[data-fb]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.fb;if(a==='shoot')this.shoot();if(a==='pass')this.pass();if(a==='sprint')this.sprinting=true}));
+    this.root.querySelector('#fbCameraStart').addEventListener('click',()=>this.startFootTracking());
+    this.root.querySelectorAll('[data-fb]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.fb;if(a==='shoot')this.shoot();if(a==='pass')this.pass();if(a==='sprint')this.sprinting=true}));
     this.root.querySelector('[data-fb="sprint"]').addEventListener('pointerup',()=>this.sprinting=false);
   }
   shoot(){
