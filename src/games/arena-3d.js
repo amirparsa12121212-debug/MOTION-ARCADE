@@ -98,7 +98,6 @@ export class Arena3D {
       default: // reaction / fallback arcade arena
         this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
     }
-  }
     this.createPlayerAvatar();
   }
   createPlayerAvatar(){
