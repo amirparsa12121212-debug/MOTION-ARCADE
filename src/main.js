@@ -11,7 +11,7 @@ import { characterPortrait } from './core/character-portrait.js';
 import { mountPowerBattleScene } from './games/power-battle-scene.js';
 
 const games = [
-  ['⚽','فوتبال','Football','با لمس جهت‌دار توپ را به سمت دروازه شوت کن'],
+  ['⚽','فوتبال','Football','با دوربین، حرکت پا و ضربه واقعی به توپ بازی کن'],
   ['🧤','دروازه‌بانی','Goalkeeper','با لمس مسیر توپ، ضربه را مهار کن'],
   ['🎾','تنیس','Tennis','توپ را با لمس به زمین حریف برگردان'],
   ['🥊','بوکس','Boxing','مشت و گارد با دکمه‌های لمسی'],
@@ -34,7 +34,7 @@ const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
 <header class="topbar"><div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">MOTION ARCADE</div><div class="brand-sub">MOVE • PLAY • COMPETE</div></div></div><div class="live-pill">● ARCADE SYSTEM ONLINE</div></header>
-<section class="hero"><div><div class="eyebrow">THE NEXT LEVEL OF ACTIVE PLAY</div><h1>فقط بازی نکن؛<br><span>حرکت کن و برنده شو.</span></h1><p>بدون دوربین و تشخیص بدن؛ با کنترل‌های لمسی، جوی‌استیک و دکمه‌های اختصاصی هر بازی رقابت کن.</p><div class="modes" id="heroModes"></div></div><div class="hero-visual"><div class="orb"></div></div></section>
+<section class="hero"><div><div class="eyebrow">THE NEXT LEVEL OF ACTIVE PLAY</div><h1>فقط بازی نکن؛<br><span>حرکت کن و برنده شو.</span></h1><p>در بازی فوتبال با تشخیص حرکت پا و در بازی‌های دیگر با کنترل‌های اختصاصی حرکت کن.</p><div class="modes" id="heroModes"></div></div><div class="hero-visual"><div class="orb"></div></div></section>
 <div class="section-head"><div><h2>مجموعه بازی‌ها</h2><p>۱۶ بازی اختصاصی • هر بازی با سه شیوه رقابت</p></div><span class="live-pill">16 EXPERIENCES</span></div>
 <section class="game-grid" id="games"></section>
 <section class="panel hidden" id="playPanel">
@@ -215,7 +215,7 @@ function startGame(){
   penaltyAim={x:.5,y:.5};aiNextAt=performance.now()+(aiDifficulty==='easy'?1700:aiDifficulty==='hard'?700:1100);
   $('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='45';
   $('#stageTitle').textContent='بازی شروع شد!';
-  $('#inputStatus').textContent='کنترل لمسی فعال است • بدون دوربین';
+  $('#inputStatus').textContent=selectedGame===0?'فوتبال: تشخیص پا با دوربین یا کنترل لمسی جایگزین':'کنترل اختصاصی بازی فعال است';
   $('#startBtn').classList.add('hidden');
   $('#stageMain').classList.add('game-running');
   $('#gameControls').innerHTML=selectedGame===3?boxingControls()+avatarControls():selectedGame===14?penaltyControls()+avatarControls():selectedGame===0?'':avatarControls();
@@ -228,7 +228,7 @@ function startGame(){
 }
 function bindAvatarStick(){const stick=$('#avatarStick');if(!stick)return;const nub=stick.querySelector('i');const move=e=>{const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34),len=Math.hypot(dx,dy)||1,x=Math.max(-1,Math.min(1,dx/Math.max(1,len))),y=Math.max(-1,Math.min(1,dy/Math.max(1,len)));arena3d.setPlayerInput(x,y);nub.style.transform='translate('+x*28+'px,'+y*28+'px)'};stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);move(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});const stop=()=>{arena3d.setPlayerInput(0,0);nub.style.transform='translate(0,0)'};stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop)}
 function gameInstruction(i){
- const prompts=['توپ را لمس کن تا شوت شود؛ جهت لمس دروازه را تعیین می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
+ const prompts=['با حرکت پا به توپ ضربه بزن؛ دوربین فقط نقاط پا را برای کنترل بازی دنبال می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
  return prompts[i]||'هدف را لمس کن و امتیاز بگیر.';
 }
 function avatarControls(){return '<div class="avatar-control"><div class="avatar-stick" id="avatarStick" aria-label="جوی‌استیک حرکت"><i></i></div><div class="avatar-control-label">جوی‌استیک حرکت کاراکتر</div></div>'}
