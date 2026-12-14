@@ -52,3 +52,50 @@ export function pointInCircle(point,target,radius) {
 export function handPoints(landmarks, threshold = 0.55) {
   return [landmarks?.[LANDMARK.LEFT_WRIST],landmarks?.[LANDMARK.RIGHT_WRIST]].filter(point=>visible(point,threshold)).map(point=>({x:point.x,y:point.y}));
 }
+
+
+/**
+ * Keeps stable player identities when two people cross paths.
+ * A short grace period tolerates a missed camera frame without swapping IDs.
+ */
+export class PlayerTracker {
+  constructor({maxDistance=0.34,graceMs=650,maxPlayers=2}={}) {
+    this.maxDistance=maxDistance;
+    this.graceMs=graceMs;
+    this.maxPlayers=maxPlayers;
+    this.tracks=[];
+    this.nextId=1;
+  }
+
+  reset() {
+    this.tracks=[];
+    this.nextId=1;
+  }
+
+  update(poses,now=0) {
+    const detections=orderPlayers(poses).slice(0,this.maxPlayers);
+    const candidates=[];
+    for(let ti=0;ti<this.tracks.length;ti++) {
+      const track=this.tracks[ti];
+      if(now-track.lastSeen>this.graceMs) continue;
+      for(let di=0;di<detections.length;di++) {
+        const d=detections[di];
+        candidates.push({ti,di,distance:Math.hypot(track.center.x-d.center.x,track.center.y-d.center.y)});
+      }
+    }
+    candidates.sort((a,b)=>a.distance-b.distance);
+    const usedTracks=new Set(),usedDetections=new Set(),matched=new Map();
+    for(const pair of candidates) {
+      if(pair.distance>this.maxDistance||usedTracks.has(pair.ti)||usedDetections.has(pair.di)) continue;
+      usedTracks.add(pair.ti);usedDetections.add(pair.di);
+      matched.set(pair.di,this.tracks[pair.ti].id);
+    }
+    const next=[];
+    detections.forEach((d,index)=>{
+      const id=matched.has(index)?matched.get(index):this.nextId++;
+      next.push({id,landmarks:d.landmarks,center:d.center,lastSeen:now});
+    });
+    this.tracks=next;
+    return [...next].sort((a,b)=>a.id-b.id);
+  }
+}
