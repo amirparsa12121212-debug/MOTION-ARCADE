@@ -44,6 +44,7 @@ export class MotionArcadeGame {
     const leftDelta=handDelta(leftWrist,previousLeft),rightDelta=handDelta(rightWrist,previousRight);
     const previousCenter=this.lastPose?.center;
     const bothHandsAbove=Boolean(nose&&leftWrist&&rightWrist&&leftWrist.y<nose.y-.04&&rightWrist.y<nose.y-.04);
+    const oneHandAbove=Boolean((leftShoulder&&leftWrist&&leftWrist.y<leftShoulder.y-.04)||(rightShoulder&&rightWrist&&rightWrist.y<rightShoulder.y-.04));
     const targetLane=Math.abs((center?.x??.5)-target.x)<.22;
     switch(this.gameIndex) {
       case 0: { // FOOTBALL: kick with a foot, in the goal's vertical strike zone.
