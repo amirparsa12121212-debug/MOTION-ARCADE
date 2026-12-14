@@ -152,22 +152,25 @@ renderModes('#heroModes');renderGames();
 
 async function setupPose(){
   if(landmarker)return landmarker;
-  const appRoot=new URL('./',window.location.href);
+  const appRoot=new URL('./',document.baseURI);
   const wasmUrl=new URL('mediapipe/wasm/',appRoot).href;
   const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
-    const modelResponse=await fetch(modelUrl,{cache:'force-cache'});
-    if(!modelResponse.ok)throw new Error('فایل مدل پیدا نشد (HTTP '+modelResponse.status+'): '+modelUrl);
+    const [modelResponse,wasmProbe]=await Promise.all([
+      fetch(modelUrl,{cache:'force-cache'}),
+      fetch(new URL('vision_wasm_internal.wasm',wasmUrl),{cache:'force-cache'})
+    ]);
+    if(!modelResponse.ok)throw new Error('فایل مدل در برنامه پیدا نشد؛ کد '+modelResponse.status);
+    if(!wasmProbe.ok)throw new Error('فایل موتور تشخیص (WASM) در برنامه پیدا نشد؛ کد '+wasmProbe.status);
     const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
     if(modelBytes.length<1000000)throw new Error('فایل مدل ناقص است: '+modelBytes.length+' بایت');
     const vision=await FilesetResolver.forVisionTasks(wasmUrl);
-    const options={baseOptions:{modelAssetBuffer:modelBytes,delegate:'CPU'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.45,minTrackingConfidence:.45};
-    landmarker=await PoseLandmarker.createFromOptions(vision,options);
+    landmarker=await PoseLandmarker.createFromModelBuffer(vision,modelBytes);
+    await landmarker.setOptions({runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
     return landmarker;
   }catch(error){
     landmarker=null;
-    const detail=error?.message||String(error);
-    throw new Error('راه‌اندازی موتور تشخیص بدن ناموفق بود: '+detail);
+    throw new Error('موتور تشخیص بدن آماده نشد: '+(error?.message||String(error)));
   }
 }
 async function startGame(){
@@ -192,14 +195,80 @@ async function startGame(){
     await video.play();
     $('#cameraStatus').textContent='دوربین روشن شد؛ در حال بارگذاری تشخیص بدن...';
     await setupPose();
-    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){$('#cameraStatus').textContent=stream?'دوربین روشن است؛ تشخیص بدن بارگذاری نشد.':'خطا: '+(e.message||'دسترسی به دوربین ممکن نشد.');$('#stageText').textContent=stream?'اتصال اینترنت را بررسی کن و دوباره تلاش کن تا مدل تشخیص بدن بارگذاری شود.':'اگر اجازه دوربین را رد کرده‌ای، از تنظیمات گوشی برای Motion Arcade دسترسی Camera را فعال کن و دوباره بزن.';$('#startBtn').disabled=false;$('#startBtn').textContent=stream?'تلاش دوباره برای تشخیص بدن':'تلاش دوباره برای فعال‌سازی دوربین'}}
+    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){const detail=e?.message||String(e);$('#cameraStatus').textContent=(stream?'دوربین روشن است؛ ':'دسترسی دوربین ناموفق بود؛ ')+detail;$('#stageText').textContent=detail+' اگر خطا مربوط به مجوز است، اجازهٔ دوربین را برای برنامه فعال کن؛ اگر مربوط به مدل یا WASM است، همین متن خطا را بفرست.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره'}}
 function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
-function trackFrame(){if(!running)return;const video=$('#camera');if(video.readyState>=2){const result=landmarker.detectForVideo(video,performance.now());const now=performance.now();const ordered=playerTracker.update(result.landmarks||[],now);drawAvatar(result.landmarks||[]);poseCount=ordered.length;$('#players').textContent=poseCount;const currentSmooth=new Map();ordered.forEach(p=>currentSmooth.set(p.id,smoothLandmarks(smoothById.get(p.id),p.landmarks)));currentSmooth.forEach((landmarks,id)=>smoothById.set(id,landmarks));smoothPlayers=[currentSmooth.get(1)||null,currentSmooth.get(2)||null];if(selectedMode==='duo'&&poseCount<2){$('#cameraStatus').textContent='برای بازی دونفره، هر دو نفر باید هم‌زمان در کادر دیده شوند.'}else if(poseCount){$('#cameraStatus').textContent='ردیابی فعال • '+poseCount+' نفر شناسایی شدند.'}
-if(selectedGame===14&&penaltyGame){runPenaltyFrame(now);raf=requestAnimationFrame(trackFrame);return}if(selectedGame!==10&&motionGame1){runMotionFrame(now);raf=requestAnimationFrame(trackFrame);return}
-const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));if(reactionPlayer1){const reactionUpdate=reactionPlayer1.update(now);if(reactionUpdate?.expired)loseLife();let firstHit=false;for(const hand of hands1){if(reactionPlayer1.hit(hand,now)){firstHit=true;break}}if(firstHit){score=reactionPlayer1.score;$('#score').textContent=score;$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}placeTarget('#target',reactionPlayer1.target)}
-if(selectedMode==='duo'&&smoothPlayers[1]){const hands2=handPoints(smoothPlayers[1]).map(hand=>({x:1-hand.x,y:hand.y}));reactionPlayer2.update(now);let secondHit=false;for(const hand of hands2){if(reactionPlayer2.hit(hand,now)){secondHit=true;break}}if(secondHit){$('#score2').textContent=reactionPlayer2.score;$('#target2').classList.add('hit');setTimeout(()=>$('#target2')?.classList.remove('hit'),120)}placeTarget('#target2',reactionPlayer2.target)}
-if(selectedMode==='ai'&&reactionAI){reactionAI.update(now);if(now>=aiNextAt&&reactionAI.target){const accuracy=aiDifficulty==='easy'?.42:aiDifficulty==='hard'?.88:.67;const hit=Math.random()<accuracy;const error=hit?reactionAI.target.radius*.55:.19;const angle=Math.random()*Math.PI*2;reactionAI.hit({x:Math.max(0,Math.min(1,reactionAI.target.x+Math.cos(angle)*error)),y:Math.max(0,Math.min(1,reactionAI.target.y+Math.sin(angle)*error))},now);aiScore=reactionAI.score;$('#robotScore').textContent=aiScore;const delay=aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900;aiNextAt=now+delay}placeTarget('#target2',reactionAI.target)}
-}raf=requestAnimationFrame(trackFrame)}
+function trackFrame(){
+  if(!running)return;
+  try{
+    const video=$('#camera');
+    if(video.readyState>=2&&video.videoWidth>0){
+      const now=performance.now();
+      const result=landmarker.detectForVideo(video,now);
+      const poses=result.landmarks||[];
+      const ordered=playerTracker.update(poses,now);
+      drawAvatar(poses);
+      poseCount=ordered.length;
+      $('#players').textContent=poseCount;
+      const currentSmooth=new Map();
+      ordered.forEach(p=>currentSmooth.set(p.id,smoothLandmarks(smoothById.get(p.id),p.landmarks)));
+      currentSmooth.forEach((landmarks,id)=>smoothById.set(id,landmarks));
+      smoothPlayers=[currentSmooth.get(1)||null,currentSmooth.get(2)||null];
+      if(selectedMode==='duo'&&poseCount<2){
+        $('#cameraStatus').textContent='دوربین فعال است؛ نفر دوم را هم کامل داخل کادر بیاور.';
+      }else if(poseCount===0){
+        $('#cameraStatus').textContent='دوربین فعال است؛ هنوز بدنی پیدا نشده. کمی عقب‌تر بایست و تمام بدن را داخل کادر بیاور.';
+      }else{
+        $('#cameraStatus').textContent='ردیابی زنده فعال است • '+poseCount+' نفر شناسایی شدند.';
+      }
+      if(selectedGame===14&&penaltyGame){runPenaltyFrame(now);raf=requestAnimationFrame(trackFrame);return}
+      if(selectedGame!==10&&motionGame1){runMotionFrame(now);raf=requestAnimationFrame(trackFrame);return}
+      const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));
+      if(reactionPlayer1){
+        const reactionUpdate=reactionPlayer1.update(now);
+        if(reactionUpdate?.expired)loseLife();
+        let firstHit=false;
+        for(const hand of hands1){if(reactionPlayer1.hit(hand,now)){firstHit=true;break}}
+        if(firstHit){score=reactionPlayer1.score;$('#score').textContent=score;$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}
+        placeTarget('#target',reactionPlayer1.target);
+      }
+      if(selectedMode==='duo'&&smoothPlayers[1]){
+        const hands2=handPoints(smoothPlayers[1]).map(hand=>({x:1-hand.x,y:hand.y}));
+        reactionPlayer2.update(now);
+        let secondHit=false;
+        for(const hand of hands2){if(reactionPlayer2.hit(hand,now)){secondHit=true;break}}
+        if(secondHit){$('#score2').textContent=reactionPlayer2.score;$('#target2').classList.add('hit');setTimeout(()=>$('#target2')?.classList.remove('hit'),120)}
+        placeTarget('#target2',reactionPlayer2.target);
+      }
+      if(selectedMode==='ai'&&reactionAI){
+        reactionAI.update(now);
+        if(now>=aiNextAt&&reactionAI.target){
+          const accuracy=aiDifficulty==='easy'?.42:aiDifficulty==='hard'?.88:.67;
+          const hit=Math.random()<accuracy;
+          const error=hit?reactionAI.target.radius*.55:.19;
+          const angle=Math.random()*Math.PI*2;
+          reactionAI.hit({x:Math.max(0,Math.min(1,reactionAI.target.x+Math.cos(angle)*error)),y:Math.max(0,Math.min(1,reactionAI.target.y+Math.sin(angle)*error))},now);
+          aiScore=reactionAI.score;$('#robotScore').textContent=aiScore;
+          const delay=aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900;
+          aiNextAt=now+delay;
+        }
+        placeTarget('#target2',reactionAI.target);
+      }
+    }else{
+      $('#cameraStatus').textContent='در انتظار تصویر دوربین…';
+    }
+    raf=requestAnimationFrame(trackFrame);
+  }catch(error){
+    running=false;
+    if(raf)cancelAnimationFrame(raf);
+    if(timer)clearInterval(timer);
+    timer=null;
+    const detail=error?.message||String(error);
+    $('#cameraStatus').textContent='خطای پردازش دوربین: '+detail;
+    $('#stageText').textContent='تشخیص متوقف شد. این پیام خطا را برای پشتیبانی نگه دار و دوباره تلاش کن.';
+    $('#startBtn').disabled=false;
+    $('#startBtn').textContent='تلاش دوباره';
+  }
+}
 function runMotionFrame(now){
   const first=smoothPlayers[0],second=smoothPlayers[1];
   if(first){
