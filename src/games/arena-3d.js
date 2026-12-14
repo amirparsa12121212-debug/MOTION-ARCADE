@@ -17,8 +17,12 @@ export class Arena3D {
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.scene=new THREE.Scene();
     this.camera=new THREE.PerspectiveCamera(68,1,.08,100);
-    this.camera.position.set(0,1.62,4.35);
-    this.camera.lookAt(0,1.62,-5);
+    this.camera.position.set(-.65,1.62,4.35);
+    this.camera.lookAt(-.65,1.62,-5);
+    this.camera2=new THREE.PerspectiveCamera(68,1,.08,100);
+    this.camera2.position.set(.65,1.62,4.35);
+    this.camera2.lookAt(.65,1.62,-5);
+    this.mode='solo';this.playerInputs=[{x:0,y:0},{x:0,y:0}];
     this.scene.add(new THREE.HemisphereLight(0xc8f7ff,0x10152e,2.1));
     const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-4,8,6);this.scene.add(key);
     const rim=new THREE.PointLight(0x4ce5e1,22,18);rim.position.set(4,3,-3);this.scene.add(rim);
@@ -47,8 +51,9 @@ export class Arena3D {
   }
   clear(){while(this.world.children.length){const o=this.world.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}}
   setGame(index){
-    this.clear();this.hands?.parent?.remove(this.hands);this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
-    this.camera.position.set(0,1.62,4.35);this.camera.rotation.set(0,0,0);this.camera.lookAt(0,1.62,-5);
+    this.clear();this.hands?.parent?.remove(this.hands);this.hands2?.parent?.remove(this.hands2);this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
+    this.camera.position.set(-.65,1.62,4.35);this.camera.rotation.set(0,0,0);this.camera.lookAt(-.65,1.62,-5);
+    this.camera2.position.set(.65,1.62,4.35);this.camera2.rotation.set(0,0,0);this.camera2.lookAt(.65,1.62,-5);
     const cyan=0x4ce5e1,violet=0x9275ff,orange=0xff9a62,white=0xdcecff;
     switch(index){
       case 0: // football pitch + goal
@@ -122,11 +127,12 @@ export class Arena3D {
       default: // fallback arcade arena
         this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
     }
-    this.createFirstPersonHands();
+    this.createFirstPersonHands(this.camera,0);
+    this.createFirstPersonHands(this.camera2,1);
   }
-  createFirstPersonHands(){
-    // Camera-space forearms keep the player visible without a third-person avatar.
-    const group=new THREE.Group();this.camera.add(group);this.hands=group;
+  createFirstPersonHands(camera=this.camera,player=0){
+    // Camera-space forearms keep each player visible from their own viewpoint.
+    const group=new THREE.Group();camera.add(group);if(player===0)this.hands=group;else this.hands2=group;
     const skin=this.material(0xb97856,.05,.72),sleeve=this.material(0x126b9e,.08,.62),dark=this.material(0x101b2c,.2,.55);
     const makeArm=(side)=>{
       const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,10),sleeve);
@@ -164,24 +170,42 @@ export class Arena3D {
     }
     this.handSway={group,baseY:group.position.y};
   }
-  setPlayerInput(x=0,y=0){this.playerInput={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};if(Math.abs(x)+Math.abs(y)>.015){if(!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>this.render(t))}else if(this.frame){cancelAnimationFrame(this.frame);this.frame=0;this.render(performance.now())}}
-  setPlayerStyle(color){if(color&&this.hands)this.hands.traverse(o=>{if(o.isMesh&&o.material?.color&&o.geometry?.type==='CapsuleGeometry')o.material.color.set(color)})}
+  setMode(mode='solo'){this.mode=mode==='duo'?'duo':'solo';this.playerInputs=[{x:0,y:0},{x:0,y:0}];this.resize()}
+  setPlayerInput(x=0,y=0,player=0){const index=player===1?1:0;this.playerInputs[index]={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};if(Math.abs(x)+Math.abs(y)>.015){if(!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>this.render(t))}else if(this.frame){cancelAnimationFrame(this.frame);this.frame=0;this.render(performance.now())}}
+  setPlayerStyle(color){if(color){for(const hands of [this.hands,this.hands2])hands?.traverse(o=>{if(o.isMesh&&o.material?.color&&o.geometry?.type==='CapsuleGeometry')o.material.color.set(color)})}}
 
   resize(){
     if(!this.renderer||!this.host)return;
     const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);
-    this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w,h,false);
+    const viewWidth=this.mode==='duo'?w/2:w;
+    this.camera.aspect=viewWidth/h;this.camera.updateProjectionMatrix();
+    this.camera2.aspect=viewWidth/h;this.camera2.updateProjectionMatrix();
   }
   render(now=0){
     this.frame=0;if(!this.renderer||!this.visible||document.hidden)return;
     if(now-this.lastFrame<33){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
-    const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime,input=this.playerInput||{x:0,y:0},moving=Math.abs(input.x)+Math.abs(input.y)>.015;
-    this.camera.position.x=THREE.MathUtils.clamp(this.camera.position.x+input.x*dt*2.35,-2.35,2.35);
-    this.camera.position.z=THREE.MathUtils.clamp(this.camera.position.z-input.y*dt*2.1,2.1,5.1);
-    this.camera.position.y=1.62+(moving?Math.sin(t*9)*.025:Math.sin(t*1.1)*.008);
-    this.camera.lookAt(this.camera.position.x+input.x*.16,1.62,this.camera.position.z-5);
-    if(this.hands){this.hands.position.y=moving?Math.sin(t*9)*.018:0;this.hands.rotation.z=-input.x*.055;this.hands.rotation.x=input.y*.025;}
-    this.renderer.render(this.scene,this.camera);
+    const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime;
+    for(let player=0;player<(this.mode==='duo'?2:1);player++){
+      const input=this.playerInputs[player]||{x:0,y:0},camera=player===0?this.camera:this.camera2,hands=player===0?this.hands:this.hands2;
+      const center=player===0?-.65:.65;
+      camera.position.x=THREE.MathUtils.clamp(camera.position.x+input.x*dt*2.35,center-1.25,center+1.25);
+      camera.position.z=THREE.MathUtils.clamp(camera.position.z-input.y*dt*2.1,2.1,5.1);
+      const moving=Math.abs(input.x)+Math.abs(input.y)>.015;
+      camera.position.y=1.62+(moving?Math.sin(t*9+player)*.025:Math.sin(t*1.1)*.008);
+      camera.lookAt(camera.position.x+input.x*.16,1.62,camera.position.z-5);
+      if(hands){hands.position.y=moving?Math.sin(t*9+player)*.018:0;hands.rotation.z=-input.x*.055;hands.rotation.x=input.y*.025;}
+    }
+    if(this.mode==='duo'){
+      const w=this.renderer.domElement.width,h=this.renderer.domElement.height,half=Math.floor(w/2);
+      this.renderer.setScissorTest(true);
+      this.renderer.setViewport(0,0,half,h);this.renderer.setScissor(0,0,half,h);this.renderer.render(this.scene,this.camera);
+      this.renderer.setViewport(half,0,w-half,h);this.renderer.setScissor(half,0,w-half,h);this.renderer.render(this.scene,this.camera2);
+      this.renderer.setScissorTest(false);
+    }else{
+      this.renderer.setViewport(0,0,this.renderer.domElement.width,this.renderer.domElement.height);
+      this.renderer.render(this.scene,this.camera);
+    }
     this.frame=requestAnimationFrame(t=>this.render(t));
   }
   dispose(){
