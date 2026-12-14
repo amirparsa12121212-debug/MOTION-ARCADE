@@ -27,7 +27,7 @@ export class Arena3D {
     this.playerInput={x:0,y:0};this.setGame(10);
     this.resizeObserver=new ResizeObserver(()=>this.resize());
     this.resizeObserver.observe(host);
-    this.visible=true;this.lastFrame=0;this.visibilityObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;if(this.visible&&!this.frame)this.frame=requestAnimationFrame(t=>this.render(t))});this.visibilityObserver.observe(host);this.frame=requestAnimationFrame(t=>this.render(t));
+    this.visible=true;this.lastFrame=0;this.visibilityObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;if(this.visible&&!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>this.render(t));else if(!this.visible&&this.frame){cancelAnimationFrame(this.frame);this.frame=0}});this.visibilityObserver.observe(host);this.visibilityHandler=()=>{if(!document.hidden&&this.visible&&!this.frame)this.frame=requestAnimationFrame(t=>this.render(t));else if(document.hidden&&this.frame){cancelAnimationFrame(this.frame);this.frame=0}};document.addEventListener('visibilitychange',this.visibilityHandler);this.frame=requestAnimationFrame(t=>this.render(t));
   }
   material(color,metalness=.15,roughness=.55,emissive=0x000000){
     return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.35});
@@ -104,15 +104,15 @@ export class Arena3D {
     const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);
     this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
   }
-  render(){
-    if(!this.renderer)return;
-    const t=this.clock.getElapsedTime();
-    this.world.rotation.y=Math.sin(t*.16)*.035;
-    this.world.position.y=Math.sin(t*.7)*.025;
-    this.renderer.render(this.scene,this.camera);
-    this.frame=requestAnimationFrame(()=>this.render());
+  render(now=0){
+    this.frame=0;if(!this.renderer||!this.visible||document.hidden)return;
+    if(now-this.lastFrame<33){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
+    const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime;
+    this.world.rotation.y=Math.sin(t*.16)*.012;
+    if(this.playerAvatar){const input=this.playerInput||{x:0,y:0};this.playerAvatar.position.x=THREE.MathUtils.clamp(this.playerAvatar.position.x+input.x*dt*3.2,-4.8,4.8);this.playerAvatar.position.z=THREE.MathUtils.clamp(this.playerAvatar.position.z+input.y*dt*3.2,-4.7,4.7);this.avatarLimbs?.forEach((limb,i)=>limb.rotation.x=Math.sin(t*9+i*Math.PI)*Math.min(1,Math.hypot(input.x,input.y))*.55);this.playerAvatar.rotation.y=input.x*.28;}
+    this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(t=>this.render(t));
   }
   dispose(){
-    cancelAnimationFrame(this.frame);this.visibilityObserver?.disconnect();this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
+    cancelAnimationFrame(this.frame);document.removeEventListener('visibilitychange',this.visibilityHandler);this.visibilityObserver?.disconnect();this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
   }
 }
