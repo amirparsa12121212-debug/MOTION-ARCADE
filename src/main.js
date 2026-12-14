@@ -54,13 +54,14 @@ function openPowerBattle(){
   let root=$('#powerBattle');if(!root){root=document.createElement('section');root.id='powerBattle';root.className='power-arena';$('#app').appendChild(root)}
   const draw=()=>{root.innerHTML=`
     <header class="power-top"><button class="back-btn" id="powerBack">بازگشت</button><div><div class="eyebrow">MOTION ARCADE ORIGINAL</div><h1>⚡ POWER BATTLE</h1><p>نبرد تاکتیکی قدرت‌ها</p></div><div class="live-pill">ROUND ${round}</div></header>
-    <div class="power-intro"><strong>تیم قدرتت را بساز</strong><span>۵ کارت قدرت و ۲ ابرقدرت انتخاب کن.</span><b>${chosen.length}/5 کارت • ${chosenSup.length}/2 ابرقدرت</b></div>
+    <div class="power-intro"><strong>تیم قدرتت را بساز</strong><span>۵ کارت قدرت و ۲ ابرقدرت انتخاب کن.</span><b>${chosen.length}/5 کارت • ${chosenSup.length}/2 ابرقدرت</b></div><div class="power-mode-choices"><strong>حالت رقابت:</strong><button class="mode-btn active" data-pmode="solo">تک‌نفره</button><button class="mode-btn" data-pmode="duo">دو نفره</button><button class="mode-btn" data-pmode="ai">با ربات</button></div>
     <h3>۲۰ قدرت اصلی</h3><div class="power-grid">${powers.map((p,i)=>`<button class="power-card ${chosen.includes(i)?'picked':''}" data-power="${i}" ${chosen.length>=5&&!chosen.includes(i)?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small><em>${p[3]?'قدرت '+p[3]: 'دفاع / پشتیبانی'}</em></button>`).join('')}</div>
     <h3>ابرقدرت‌ها</h3><div class="super-grid">${supers.map((p,i)=>`<button class="super-card ${chosenSup.includes(i)?'picked':''}" data-super="${i}" ${chosenSup.length>=2&&!chosenSup.includes(i)?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
     <div class="power-action"><button class="action-btn primary" id="powerStart" ${chosen.length!==5||chosenSup.length!==2?'disabled':''}>ورود به نبرد</button></div>`;
+    root.querySelectorAll('[data-pmode]').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.pmode;draw()});
     root.querySelectorAll('[data-power]').forEach(b=>b.onclick=()=>{const n=+b.dataset.power;chosen=chosen.includes(n)?chosen.filter(x=>x!==n):chosen.length<5?[...chosen,n]:chosen;draw()});
     root.querySelectorAll('[data-super]').forEach(b=>b.onclick=()=>{const n=+b.dataset.super;chosenSup=chosenSup.includes(n)?chosenSup.filter(x=>x!==n):chosenSup.length<2?[...chosenSup,n]:chosenSup;draw()});
-    $('#powerBack').onclick=()=>{root.remove();$('#playPanel').classList.remove('hidden')};
+    $('#powerBack').onclick=()=>{root.remove()};
     $('#powerStart').onclick=()=>battle();
   };
   const battle=()=>{energy=[100,100];turn=0;ended=false;const selected=chosen.map(i=>powers[i]);const supersPicked=chosenSup.map(i=>supers[i]);const renderBattle=()=>{root.innerHTML=`
