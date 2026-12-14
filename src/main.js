@@ -233,12 +233,12 @@ function gameInstruction(i){
  return prompts[i]||'هدف را لمس کن و امتیاز بگیر.';
 }
 function boxingControls(){if(selectedMode==='duo')return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">P1 👊 چپ</button><button data-player="0" data-action="guard">P1 🛡️ گارد</button><button data-player="1" data-action="punch-left">P2 👊 چپ</button><button data-player="1" data-action="guard">P2 🛡️ گارد</button><button data-player="0" data-action="punch-right">P1 👊 راست</button><button data-player="1" data-action="punch-right">P2 👊 راست</button></div>';return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">👊 مشت چپ</button><button data-player="0" data-action="guard">🛡️ گارد</button><button data-player="0" data-action="punch-right">👊 مشت راست</button></div>'}
-function penaltyControls(){return '<div class="touch-pad"><button data-action="shoot">⚽ شوت</button><button data-action="keeper-left">↙ مهار چپ</button><button data-action="keeper-center">⬆ مهار وسط</button><button data-action="keeper-right">↗ مهار راست</button></div>'}
+function penaltyControls(){const keeper=selectedMode==='duo'?'<button data-action="keeper-left">P2 ↙ چپ</button><button data-action="keeper-center">P2 ⬆ وسط</button><button data-action="keeper-right">P2 ↗ راست</button>':'';return '<div class="touch-pad"><button data-action="shoot">⚽ شوت P1</button>'+keeper+'</div>'}
 function registerTap(event,player=0){
  if(!running)return;
  const surface=$('#target').closest('.target-wrap')||$('#stageMain');const rect=surface.getBoundingClientRect();let localX=(event.clientX-rect.left)/rect.width;const localY=(event.clientY-rect.top)/rect.height;if(selectedMode==='duo')localX=player===0?localX*2:(localX-.5)*2;const point={x:Math.max(0,Math.min(1,localX)),y:Math.max(0,Math.min(1,localY))};
  if(selectedGame===3){boxingAction(player,'punch');return}
- if(selectedGame===14){if(selectedMode==='duo'&&player===1){penaltyGame?.setKeeperPosition(point);$('#stageText').textContent='دروازه‌بان موقعیت خود را انتخاب کرد.'}else{penaltyAim=point;penaltyGame?.setAim(point);$('#stageText').textContent='نشانه انتخاب شد؛ حالا دکمه شوت را بزن.'}return}
+ if(selectedGame===14){if(selectedMode==='duo'&&player===1){penaltyGame?.setKeeperPosition(point);placeTarget('#target2',point);$('#stageText').textContent='دروازه‌بان موقعیت خود را انتخاب کرد.'}else{penaltyAim=point;penaltyGame?.setAim(point);placeTarget('#target',point);$('#stageText').textContent='نشانه انتخاب شد؛ حالا دکمه شوت را بزن.'}return}
  const game=player===0?motionGame1:motionGame2;
  if(game){const result=game.hit(point,performance.now());if(result?.type==='hit'){if(player===0){score=game.score;$('#score').textContent=score}else $('#score2').textContent=game.score;flashTarget(player);updateStageTarget(player,game.target)}return}
  const reaction=player===0?reactionPlayer1:reactionPlayer2;
