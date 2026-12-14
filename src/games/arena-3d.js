@@ -16,9 +16,9 @@ export class Arena3D {
     this.renderer.setSize(host.clientWidth||640,host.clientHeight||480,false);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.scene=new THREE.Scene();
-    this.camera=new THREE.PerspectiveCamera(42,1,.1,80);
-    this.camera.position.set(0,4.7,10.5);
-    this.camera.lookAt(0,1.1,0);
+    this.camera=new THREE.PerspectiveCamera(68,1,.08,100);
+    this.camera.position.set(0,1.62,4.35);
+    this.camera.lookAt(0,1.62,-5);
     this.scene.add(new THREE.HemisphereLight(0xc8f7ff,0x10152e,2.1));
     const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-4,8,6);this.scene.add(key);
     const rim=new THREE.PointLight(0x4ce5e1,22,18);rim.position.set(4,3,-3);this.scene.add(rim);
@@ -47,7 +47,8 @@ export class Arena3D {
   }
   clear(){while(this.world.children.length){const o=this.world.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}}
   setGame(index){
-    this.clear();this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
+    this.clear();this.hands?.parent?.remove(this.hands);this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
+    this.camera.position.set(0,1.62,4.35);this.camera.rotation.set(0,0,0);this.camera.lookAt(0,1.62,-5);
     const floor=this.box(12,.12,12,0x111d37,0,-.08,0);
     floor.material.roughness=.88;
     for(let i=-5;i<=5;i++){
@@ -111,23 +112,50 @@ export class Arena3D {
       default: // fallback arcade arena
         this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
     }
-    this.createPlayerAvatar();
+    this.createFirstPersonHands();
   }
-  createPlayerAvatar(){
-    const avatar=new THREE.Group();this.world.add(avatar);avatar.position.set(0,.08,3.8);
-    const shirt=this.material(0x1678df,.15,.4,0x0b2d62),pants=this.material(0x172b48),skin=this.material(0xc58a68),shoe=this.material(0x111827);
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),shirt);torso.position.y=.9;avatar.add(torso);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),skin);head.position.y=1.38;avatar.add(head);
-    const hair=new THREE.Mesh(new THREE.SphereGeometry(.165,12,8,0,Math.PI*2,0,Math.PI*.48),shoe);hair.position.y=1.44;avatar.add(hair);
-    this.avatarLimbs=[];for(const side of [-1,1]){
-      const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,3,6),pants);leg.position.set(side*.105,.34,0);avatar.add(leg);this.avatarLimbs.push(leg);
-      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.34,3,6),skin);arm.position.set(side*.26,.91,0);arm.rotation.z=side*.16;avatar.add(arm);this.avatarLimbs.push(arm);
-      const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.2),shoe);foot.position.set(side*.105,.08,.04);avatar.add(foot);
+  createFirstPersonHands(){
+    // Camera-space forearms keep the player visible without a third-person avatar.
+    const group=new THREE.Group();this.camera.add(group);this.hands=group;
+    const skin=this.material(0xb97856,.05,.72),sleeve=this.material(0x126b9e,.08,.62),dark=this.material(0x101b2c,.2,.55);
+    const makeArm=(side)=>{
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,10),sleeve);
+      arm.position.set(side*.43,-.49,-.82);arm.rotation.z=side*-.42;group.add(arm);
+      const wrist=new THREE.Mesh(new THREE.CylinderGeometry(.085,.105,.18,16),skin);
+      wrist.position.set(side*.34,-.39,-.91);wrist.rotation.z=side*-.42;group.add(wrist);
+      const palm=new THREE.Mesh(new THREE.BoxGeometry(.2,.15,.13),skin);
+      palm.position.set(side*.31,-.34,-1.02);group.add(palm);
+      for(let finger=0;finger<4;finger++){
+        const f=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.105,3,6),skin);
+        f.position.set(side*.31+(finger-1.5)*.045,-.405,-1.07);f.rotation.x=-.25;group.add(f);
+      }
+    };
+    makeArm(-1);makeArm(1);
+    this.handAccent=new THREE.MeshStandardMaterial({color:0x42d8dc,metalness:.25,roughness:.4,emissive:0x073b42});
+    // A compact game-specific prop silhouette makes the first-person view readable.
+    if([2,12].includes(this.gameIndex)){
+      const handle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.48,12),dark);handle.position.set(.47,-.28,-1.02);handle.rotation.z=-.22;group.add(handle);
+      const head=new THREE.Mesh(new THREE.CircleGeometry(.25,24),this.handAccent);head.position.set(.52,-.12,-1.1);head.rotation.z=-.2;group.add(head);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.25,.025,8,24),dark);rim.position.copy(head.position);rim.rotation.z=-.2;group.add(rim);
+    }else if(this.gameIndex===3){
+      for(const side of [-1,1]){
+        const glove=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),new THREE.MeshStandardMaterial({color:side<0?0xd94359:0x2466d8,roughness:.42}));
+        glove.position.set(side*.34,-.27,-.92);group.add(glove);
+      }
+    }else if(this.gameIndex===4){
+      const bow=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,8,32,Math.PI),new THREE.MeshStandardMaterial({color:0xc58b50,roughness:.55}));
+      bow.position.set(.5,-.05,-1.05);bow.rotation.z=-Math.PI/2;group.add(bow);
+      const string=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.58,6),dark);string.position.set(.5,-.05,-1.05);group.add(string);
+    }else if(this.gameIndex===5||this.gameIndex===6){
+      const ball=new THREE.Mesh(new THREE.SphereGeometry(this.gameIndex===5?.22:.19,20,16),new THREE.MeshStandardMaterial({color:this.gameIndex===5?0x28c5d5:0xd97828,roughness:.35}));
+      ball.position.set(.48,-.25,-1.05);group.add(ball);
+    }else if(this.gameIndex===0){
+      const boot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.34),dark);boot.position.set(.38,-.72,-.95);boot.rotation.x=-.25;group.add(boot);
     }
-    this.playerAvatar=avatar;this.playerShirt=shirt;
+    this.handSway={group,baseY:group.position.y};
   }
   setPlayerInput(x=0,y=0){this.playerInput={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};if(Math.abs(x)+Math.abs(y)>.015){if(!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>this.render(t))}else if(this.frame){cancelAnimationFrame(this.frame);this.frame=0;this.render(performance.now())}}
-  setPlayerStyle(color){if(this.playerShirt&&color)this.playerShirt.color.set(color)}
+  setPlayerStyle(color){if(color&&this.hands)this.hands.traverse(o=>{if(o.isMesh&&o.material?.color&&o.geometry?.type==='CapsuleGeometry')o.material.color.set(color)})}
 
   resize(){
     if(!this.renderer||!this.host)return;
@@ -138,7 +166,11 @@ export class Arena3D {
     this.frame=0;if(!this.renderer||!this.visible||document.hidden)return;
     if(now-this.lastFrame<33){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
     const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime,input=this.playerInput||{x:0,y:0},moving=Math.abs(input.x)+Math.abs(input.y)>.015;
-    if(this.playerAvatar){this.playerAvatar.position.x=THREE.MathUtils.clamp(this.playerAvatar.position.x+input.x*dt*3.2,-4.8,4.8);this.playerAvatar.position.z=THREE.MathUtils.clamp(this.playerAvatar.position.z+input.y*dt*3.2,-4.7,4.7);this.avatarLimbs?.forEach((limb,i)=>limb.rotation.x=moving?Math.sin(t*9+i*Math.PI)*Math.min(1,Math.hypot(input.x,input.y))*.55:0);this.playerAvatar.rotation.y=input.x*.28;}
+    this.camera.position.x=THREE.MathUtils.clamp(this.camera.position.x+input.x*dt*2.35,-2.35,2.35);
+    this.camera.position.z=THREE.MathUtils.clamp(this.camera.position.z-input.y*dt*2.1,2.1,5.1);
+    this.camera.position.y=1.62+(moving?Math.sin(t*9)*.025:Math.sin(t*1.1)*.008);
+    this.camera.lookAt(this.camera.position.x+input.x*.16,1.62,this.camera.position.z-5);
+    if(this.hands){this.hands.position.y=moving?Math.sin(t*9)*.018:0;this.hands.rotation.z=-input.x*.055;this.hands.rotation.x=input.y*.025;}
     this.renderer.render(this.scene,this.camera);
     if(moving)this.frame=requestAnimationFrame(t=>this.render(t));
   }
