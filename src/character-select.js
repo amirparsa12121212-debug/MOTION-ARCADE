@@ -19,8 +19,9 @@ export function mountCharacterSelect({games=[]}={}) {
     <div class="character-profile-list" id="characterProfileList"></div>
     <div class="character-wardrobe" id="characterWardrobe"><span>لباس این بازی</span><strong>ابتدا یک بازی را انتخاب کن</strong></div>
   `;
+  const topbar=document.querySelector('.topbar');
   const hero=document.querySelector('.hero');
-  hero?.after(host);
+  if(topbar)topbar.after(host);else hero?.before(host);
   const profileList=host.querySelector('#characterProfileList');
   const wardrobe=host.querySelector('#characterWardrobe');
 
