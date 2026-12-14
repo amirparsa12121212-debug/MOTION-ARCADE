@@ -5,6 +5,7 @@ import { ReactionGame } from './games/reaction-game.js';
 import { PenaltyKingGame } from './games/penalty-king.js';
 import { MotionArcadeGame } from './games/motion-arcade.js';
 import { Arena3D } from './games/arena-3d.js';
+import { Football3DGame } from './games/football-3d.js';
 import { CHARACTERS } from './core/character-roster.js';
 import { characterPortrait } from './core/character-portrait.js';
 import { mountPowerBattleScene } from './games/power-battle-scene.js';
@@ -28,7 +29,7 @@ const games = [
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
-let selectedGame=10,selectedMode='solo',selectedProfiles=[],aiDifficulty='normal',running=false,score=0,seconds=30,lives=3,timer=null,aiScore=0,reactionPlayer1=null,reactionPlayer2=null,reactionAI=null,boxingGame=null,motionGame1=null,motionGame2=null,motionGameAI=null,penaltyGame=null,aiNextAt=0,boxingState={health:[100,100],hits:[0,0],guard:[false,false]},penaltyAim={x:.5,y:.5};
+let selectedGame=10,selectedMode='solo',selectedProfiles=[],aiDifficulty='normal',running=false,score=0,seconds=30,lives=3,timer=null,aiScore=0,reactionPlayer1=null,reactionPlayer2=null,reactionAI=null,boxingGame=null,motionGame1=null,motionGame2=null,motionGameAI=null,penaltyGame=null,footballGame=null,aiNextAt=0,boxingState={health:[100,100],hits:[0,0],guard:[false,false]},penaltyAim={x:.5,y:.5};
 const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
@@ -227,6 +228,7 @@ function startGame(){
   placeTarget('#target',motionGame1?.target||reactionPlayer1.target);
   placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):(motionGameAI?.target||reactionAI.target));
   timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);
+  if(selectedGame===0){$('#gameContent')?.classList.add('hidden');$('#target-wrap')?.classList.add('hidden');footballGame=new Football3DGame($('#stageMain'),{mode:selectedMode,onGoal:value=>{score=value;$('#score').textContent=value;}});return;}
 }
 function gameInstruction(i){
  const prompts=['توپ را لمس کن تا شوت شود؛ جهت لمس دروازه را تعیین می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
@@ -284,7 +286,7 @@ function aiTurn(now){
 }
 function loseLife(){lives=Math.max(0,lives-1);$('#health').textContent='❤️'.repeat(lives);if(!lives)finishGame()}
 function gameTick(){
- if(!running)return;const now=performance.now();
+ if(!running||selectedGame===0)return;const now=performance.now();
  if(selectedGame===10){reactionPlayer1.update(now);if(selectedMode==='duo')reactionPlayer2.update(now);if(selectedMode==='ai')aiTurn(now);placeTarget('#target',reactionPlayer1.target);if(selectedMode==='duo')placeTarget('#target2',reactionPlayer2.target);else if(selectedMode==='ai')placeTarget('#target2',reactionAI.target)}
  else if(motionGame1){const result=motionGame1.update(now);if(result?.type==='miss')loseLife();placeTarget('#target',motionGame1.target);if(selectedMode==='duo'&&motionGame2){const secondResult=motionGame2.update(now);if(secondResult?.type==='miss')$('#stageText').textContent='بازیکن دوم فرصت بعدی را از دست داد.';placeTarget('#target2',motionGame2.target)}if(selectedMode==='ai')placeTarget('#target2',motionGameAI?.target)}
  if(selectedMode==='ai'&&selectedGame!==10&&selectedGame!==3&&selectedGame!==14)aiTurn(now);
@@ -292,13 +294,14 @@ function gameTick(){
  if(selectedGame===3){$('#health').textContent=selectedMode==='solo'?'🎯 '+boxingState.hits[0]:'❤ '+boxingState.health[0]+'٪';if(selectedMode==='ai')$('#robotScore').textContent=boxingState.health[1]+'٪'}
 }
 $('#stageMain').addEventListener('pointerdown',event=>{
- if(!running||event.target.closest('button'))return;
+ if(!running||selectedGame===0||event.target.closest('button'))return;
  const rect=$('#stageMain').getBoundingClientRect();const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
  const stageRect=$('#stageMain').getBoundingClientRect();const player=selectedMode==='duo'&&event.clientX>stageRect.left+stageRect.width*.5?1:0;registerTap(event,player);
 });
 $('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left' ? .18 : action==='keeper-right' ? .82 : .5;penaltyGame?.setKeeperPosition({x,y:.5});placeTarget('#target2',{x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
 setInterval(gameTick,80);
 function finishGame(){
+ if(selectedGame===0){const finalScore=score;stopGame();$('#stageTitle').textContent='پایان مسابقه فوتبال';$('#stageText').textContent='گل‌های شما: '+finalScore+' • شوت‌ها: '+(footballGame?.shots||0);$('#startBtn').textContent='مسابقه دوباره';return}
  if(selectedGame===3){const hits=boxingState.hits;stopGame();$('#stageTitle').textContent='پایان مسابقه بوکس';$('#stageText').textContent='ضربه‌های ثبت‌شده: '+hits[0]+' • امتیاز: '+score;$('#startBtn').textContent='مسابقه دوباره';return}
  if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').textContent='شروع دوباره';return}
  const result=selectedGame===10?reactionPlayer1?.finish():motionGame1?.finish();
@@ -308,7 +311,7 @@ function finishGame(){
  $('#stageText').textContent='امتیاز شما: '+(result?.score??score)+' • بهترین زنجیره: '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');
  $('#startBtn').textContent='دوباره بازی کن';
 }
-function stopGame(){running=false;if(timer)clearInterval(timer);timer=null;$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
+function stopGame(){running=false;if(timer)clearInterval(timer);timer=null;footballGame?.dispose();footballGame=null;$('#stageMain')?.querySelector('.football3d-root')?.remove();$('#gameContent')?.classList.remove('hidden');$('#target-wrap')?.classList.remove('hidden');$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
 // Decorative Three.js environment
 const canvas=document.querySelector('#scene');const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=8;

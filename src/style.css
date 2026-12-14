@@ -251,3 +251,21 @@
 .stage-main.game-running .game-content{pointer-events:none}
 .stage-main.game-running .target{pointer-events:none}
 #cameraStatus{color:#77f1dc}
+
+
+/* High-detail touch-first 3D football match */
+.football3d-root{position:absolute;inset:0;z-index:8;overflow:hidden;border-radius:18px;background:#102b42;min-height:420px;touch-action:none}
+.football3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.football3d-score{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #ffffff55;border-radius:14px;background:#071421b8;backdrop-filter:blur(10px);color:white;pointer-events:none}
+.football3d-score div{display:grid;gap:3px;text-align:center}.football3d-score small{font-size:9px;color:#b9d8ef;letter-spacing:1px}.football3d-score b{font-size:20px}.fb-clock{font-weight:900;font-size:20px;color:#fff}
+.football3d-hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;border-radius:20px;background:#061322b8;color:#fff;padding:7px 13px;font-size:11px;pointer-events:none}
+.football3d-controls{position:absolute;z-index:3;bottom:15px;left:15px;right:15px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+.fb-stick{width:112px;height:112px;border-radius:50%;background:#071526a8;border:2px solid #ffffff7a;display:grid;place-items:center;touch-action:none;pointer-events:auto;box-shadow:0 8px 24px #0006}
+.fb-stick i{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#8af9ff,#2574cb);border:2px solid #fff9;box-shadow:0 0 18px #42eaff88}
+.fb-actions{display:grid;grid-template-columns:repeat(2,minmax(75px,1fr));gap:8px;pointer-events:auto}
+.fb-actions button{border:1px solid #ffffff70;border-radius:14px;background:#091a2dcc;color:#fff;padding:12px 14px;font-weight:900;box-shadow:0 5px 16px #0005;touch-action: manipulation}
+.fb-actions .fb-shoot{grid-column:span 2;background:linear-gradient(110deg,#ff9b37,#ed4b31);font-size:18px;border:0;padding:16px}
+.football3d-toast{position:absolute;z-index:4;left:50%;top:45%;transform:translate(-50%,-50%) scale(.8);padding:12px 20px;border-radius:14px;background:#061323dc;color:white;font-size:20px;font-weight:900;opacity:0;transition:.18s;pointer-events:none}
+.football3d-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#stageMain:has(.football3d-root){padding:0;min-height:540px;display:block}
+@media(max-width:600px){.football3d-root{min-height:500px}.football3d-controls{bottom:12px;left:10px;right:10px}.fb-stick{width:94px;height:94px}.fb-stick i{width:36px;height:36px}.fb-actions button{padding:10px 11px}.football3d-hint{font-size:10px;top:72px}.football3d-score b{font-size:17px}}
