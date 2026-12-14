@@ -77,8 +77,8 @@
 .arena-fullscreen .frame-corners{inset:3% 30%;border-width:3px;border-radius:45% 45% 16% 16%}
 .arena-fullscreen .frame-guide strong{font-size:clamp(16px,2.5vw,25px)}
 .arena-fullscreen .arena-status{flex:0 0 auto;padding:7px 12px;border:1px solid #ffffff17;border-radius:12px;background:#111a2dcc;color:#9cefe7;text-align:center;font-size:12px}
-.camera-source{position:fixed!important;left:-3000px!important;top:0!important;width:640px!important;height:480px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}
-.camera-source video{display:block!important;width:640px!important;height:480px!important;object-fit:cover!important;opacity:1!important}
+.camera-source{position:fixed!important;left:0!important;top:0!important;width:2px!important;height:2px!important;overflow:hidden!important;opacity:.01!important;pointer-events:none!important;z-index:9999!important}
+.camera-source video{display:block!important;width:2px!important;height:2px!important;object-fit:cover!important;opacity:1!important}
 @media(max-width:650px){
  .arena-fullscreen{padding:9px!important;gap:8px}
  .arena-fullscreen>.section-head{flex-direction:row;align-items:center}
