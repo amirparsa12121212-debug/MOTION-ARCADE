@@ -79,6 +79,9 @@ function openPowerBattle(){
     ['🐉','اژدهای نور','حمله ویژه',24],['🌈','رنگین‌کمان','ترکیب انرژی',16],['🌋','آتشفشان','ضربه انفجاری آرکیدی',25],['🌀','فضازمان','جابجایی تاکتیکی',12]
   ];
   const supers=[['👑','تاج نیرو','یک حمله ویژه قدرتمند'],['🌌','کهکشان','بازیابی و سپر هم‌زمان'],['🐲','اژدهای کیهانی','ضربه نهایی'],['🪽','بال‌های نور','دفاع و سرعت']];
+  const playerCharacter=selectedProfiles[0]?.character||CHARACTERS[0];
+  const opponentCharacter=selectedMode==='duo'?(selectedProfiles[1]?.character||CHARACTERS[1]):CHARACTERS[24];
+  const abilityFor=actor=>actor===0?playerCharacter.ability:opponentCharacter.ability;
   let chosen=[],chosenSup=[],energy=[100,100],turn=0,ended=false,round=1;
   $('#playPanel').classList.add('hidden');
   let root=$('#powerBattle');if(!root){root=document.createElement('section');root.id='powerBattle';root.className='power-arena';$('#app').appendChild(root)}
