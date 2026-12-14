@@ -356,6 +356,7 @@ function runBoxingFrame(now){
   $('#score2').textContent=state.score[1];
   if(selectedMode==='solo'){
     $('#stageMain').classList.remove('boxing-duo');
+    $('#arenaHud .health-stat small').textContent='ضربه‌ها';
     $('#health').textContent='🎯 '+state.hits[0];
     $('#stageTitle').textContent='کیسه بوکس';
     $('#stageText').textContent='با دست‌ها مشت‌های سریع و کنترل‌شده بزن؛ برای جلو و عقب رفتن، در جای خود قدم بردار.';
