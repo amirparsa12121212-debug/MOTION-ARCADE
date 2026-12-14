@@ -29,6 +29,7 @@ This is an incremental game project. The launcher and first motion prototype are
 - Pose detection retries on CPU if GPU delegate initialization fails.
 - The motion games now use an immersive full-screen arena with a top HUD for lives, score, timer, stage and player/robot score.
 - The camera stream is kept as a hidden tracking source while the tracked body avatar is drawn across the main arena, not in a small camera tile.
+- The MediaPipe WASM directory URL is normalized without a trailing slash before it is passed to FilesetResolver, preventing a duplicate slash in the internal JS asset URL. The separate WASM probe explicitly resolves its file against a slash-terminated directory URL.
 - This update still requires on-device camera and gameplay verification after installing the new APK.
 
-Build revision: camera retry and full-screen HUD fixes are included in this revision.
+Build revision: MediaPipe WASM path normalization fix included.
