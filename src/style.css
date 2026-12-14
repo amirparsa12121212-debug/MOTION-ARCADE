@@ -95,3 +95,11 @@
 }
 
 .arena-fullscreen .frame-guide{justify-content:flex-start;padding-top:clamp(22px,5vh,48px)}
+
+/* Boxing-specific first-person arena */
+.arena-fullscreen .stage-main.boxing-pov{background:radial-gradient(ellipse at 50% 40%,#49304a 0%,#1a203a 48%,#070d1d 100%);border-color:#ff9b7866}
+.arena-fullscreen .stage-main.boxing-pov .target-wrap{display:none}
+.arena-fullscreen .stage-main.boxing-pov .game-content{align-self:start;padding-top:12px}
+.arena-fullscreen .stage-main.boxing-pov .game-content h2{color:#fff0e8;text-shadow:0 3px 22px #ff784855}
+.arena-fullscreen .stage-main.boxing-pov .frame-guide.ready{opacity:.08}
+.arena-fullscreen .stage-main.boxing-pov #avatarLayer{filter:drop-shadow(0 0 18px #ff967b66)}
