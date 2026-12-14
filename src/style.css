@@ -284,3 +284,14 @@
 .avatar-stick i{width:43px;height:43px;border-radius:50%;background:linear-gradient(145deg,#8ffcf0,#3c8fe8);box-shadow:0 0 18px #4ce5e199;transition:transform .04s}
 .avatar-control-label{font-size:11px;color:#d9f9ff;text-shadow:0 2px 6px #000;background:#071426bb;padding:8px 10px;border-radius:9px}
 @media(max-width:650px){.brief-footer{flex-direction:column;align-items:stretch}.brief-footer .action-btn{width:100%}.avatar-stick{width:92px;height:92px}.avatar-stick i{width:36px;height:36px}.avatar-control{left:10px;bottom:10px}}
+
+/* Football camera foot-tracking HUD */
+.football3d-root{position:absolute;inset:0;overflow:hidden;background:#102b27}
+.football3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fb-camera{position:absolute;z-index:5;top:76px;right:14px;display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #9af4dc66;border-radius:13px;background:#061b1bdc;backdrop-filter:blur(8px);color:#effff8}
+.fb-camera video{width:88px;height:66px;object-fit:cover;transform:scaleX(-1);border-radius:8px;background:#07110f}
+.fb-camera>div{display:grid;gap:5px}
+.fb-camera button{border:1px solid #70e9c9;border-radius:8px;padding:7px 10px;background:#17664e;color:white;font:700 11px Vazirmatn, sans-serif}
+.fb-camera button:disabled{opacity:.6}
+.fb-camera small{max-width:180px;color:#bce9d9;font-size:10px;line-height:1.6}
+@media(max-width:600px){.fb-camera{top:68px;right:8px;gap:6px;padding:6px}.fb-camera video{width:66px;height:54px}.fb-camera small{max-width:145px;font-size:9px}}
