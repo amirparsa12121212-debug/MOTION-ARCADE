@@ -121,3 +121,33 @@
 .arena-fullscreen .stage-main[data-game="14"]{background:radial-gradient(ellipse at 50% 35%,#2b684e,#1b3741 58%,#07121c)}
 .arena-fullscreen .stage-main.boxing-duo{background:radial-gradient(ellipse at 50% 40%,#713e42,#352238 52%,#0c1020)}
 .arena-fullscreen .stage-main.boxing-duo .target-wrap{display:none}
+
+/* Game-specific arena geometry: each motion game gets its own readable play field. */
+.arena-fullscreen .stage-main[data-game]::before,
+.arena-fullscreen .stage-main[data-game]::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.34}
+.arena-fullscreen .stage-main[data-game="0"]::before{inset:12% 18%;border:3px solid #d8fff0;border-bottom-width:5px;background:repeating-linear-gradient(90deg,transparent 0 34px,#d8fff022 35px 36px),repeating-linear-gradient(0deg,transparent 0 34px,#d8fff022 35px 36px);box-shadow:inset 0 0 0 2px #d8fff044}
+.arena-fullscreen .stage-main[data-game="1"]::before{inset:14% 25%;border:5px solid #d9f3ff;border-bottom:0;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,transparent 0 42px,#d9f3ff20 43px 45px),repeating-linear-gradient(0deg,transparent 0 42px,#d9f3ff20 43px 45px)}
+.arena-fullscreen .stage-main[data-game="2"]::before{inset:10% 12%;border:3px solid #b5fff6;background:linear-gradient(90deg,transparent 49.6%,#b5fff655 50%,transparent 50.4%),linear-gradient(0deg,transparent 49.6%,#b5fff655 50%,transparent 50.4%);box-shadow:inset 0 0 0 18px #b5fff611}
+.arena-fullscreen .stage-main[data-game="4"]::before{inset:16% auto auto 50%;width:min(42vw,360px);height:min(42vw,360px);max-height:48%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(circle,#fff7df00 0 18px,#fff7df77 19px 21px);border:1px solid #fff7df88}
+.arena-fullscreen .stage-main[data-game="5"]::before{inset:7% 34% 0;background:repeating-linear-gradient(90deg,#ffe4c522 0 2px,transparent 2px 38px),linear-gradient(180deg,#ffe4c500,#ffe4c522);border-left:3px solid #ffe4c566;border-right:3px solid #ffe4c566;transform:perspective(360px) rotateX(18deg);transform-origin:bottom}
+.arena-fullscreen .stage-main[data-game="6"]::before{inset:12% 24% 18%;border:3px solid #ffddb3;border-radius:50%;background:radial-gradient(circle at 50% 12%,transparent 0 15%,#ffddb344 15.5% 16.5%,transparent 17%)}
+.arena-fullscreen .stage-main[data-game="7"]::before{inset:18% 8% 22%;background:repeating-linear-gradient(0deg,transparent 0 26px,#e2f5ff22 27px 28px);border:2px solid #e2f5ff66}
+.arena-fullscreen .stage-main[data-game="7"]::after{inset:50% 5% auto;height:3px;background:#e2f5ff99;box-shadow:0 10px 0 #e2f5ff22}
+.arena-fullscreen .stage-main[data-game="8"]::before{inset:8% 12%;background:repeating-linear-gradient(90deg,transparent 0 31%,#d9ffd522 31.3% 32%,transparent 32.3% 64%,#d9ffd522 64.3% 65%);border-inline:3px solid #d9ffd566}
+.arena-fullscreen .stage-main[data-game="9"]::before{inset:10%;background:radial-gradient(circle at 22% 30%,#ffb0bf22 0 7%,transparent 7.5%),radial-gradient(circle at 76% 65%,#ffb0bf22 0 9%,transparent 9.5%),radial-gradient(circle at 65% 18%,#ffb0bf22 0 5%,transparent 5.5%)}
+.arena-fullscreen .stage-main[data-game="11"]::before{inset:12% 18%;border:2px dashed #b9fff0aa;border-radius:45%;background:radial-gradient(circle at 50% 50%,#b9fff022,transparent 60%)}
+.arena-fullscreen .stage-main[data-game="12"]::before{inset:18% 12% 22%;border:3px solid #b7e7ff88;background:linear-gradient(90deg,transparent 49.5%,#b7e7ff99 50%,transparent 50.5%),linear-gradient(0deg,transparent 49%,#b7e7ff44 50%,transparent 51%)}
+.arena-fullscreen .stage-main[data-game="12"]::after{inset:49% 12% auto;height:5px;background:#b7e7ff99;box-shadow:0 6px 0 #07152a}
+.arena-fullscreen .stage-main[data-game="13"]::before{inset:12%;border:2px solid #e4d7ff66;border-radius:28px;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 34px,#e4d7ff18 35px 36px)}
+.arena-fullscreen .stage-main[data-game="0"] .target,
+.arena-fullscreen .stage-main[data-game="1"] .target,
+.arena-fullscreen .stage-main[data-game="2"] .target,
+.arena-fullscreen .stage-main[data-game="4"] .target,
+.arena-fullscreen .stage-main[data-game="5"] .target,
+.arena-fullscreen .stage-main[data-game="6"] .target,
+.arena-fullscreen .stage-main[data-game="7"] .target,
+.arena-fullscreen .stage-main[data-game="8"] .target,
+.arena-fullscreen .stage-main[data-game="9"] .target,
+.arena-fullscreen .stage-main[data-game="11"] .target,
+.arena-fullscreen .stage-main[data-game="12"] .target,
+.arena-fullscreen .stage-main[data-game="13"] .target{position:absolute;z-index:5;display:grid;place-items:center;backdrop-filter:blur(2px)}
