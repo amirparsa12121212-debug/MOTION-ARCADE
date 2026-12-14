@@ -269,3 +269,18 @@
 .football3d-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #stageMain:has(.football3d-root){padding:0;min-height:540px;display:block}
 @media(max-width:600px){.football3d-root{min-height:500px}.football3d-controls{bottom:12px;left:10px;right:10px}.fb-stick{width:94px;height:94px}.fb-stick i{width:36px;height:36px}.fb-actions button{padding:10px 11px}.football3d-hint{font-size:10px;top:72px}.football3d-score b{font-size:17px}}
+
+/* Game briefing and player-avatar controls */
+.briefing-card{text-align:right;max-height:min(88dvh,820px);overflow:auto}
+.brief-icon{font-size:48px;text-align:center;filter:drop-shadow(0 0 18px #4ce5e188)}
+.briefing-card h2{text-align:center;margin:5px 0 18px}
+.brief-block{padding:13px 15px;margin:10px 0;border:1px solid #ffffff1b;border-radius:15px;background:#071426aa}
+.brief-block strong{color:#7df3e8;font-size:14px}
+.brief-block p{margin:6px 0 0;color:#e3eaf7;font-size:13px;line-height:1.9}
+.brief-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.brief-footer>span{font-size:11px;color:#8ceee5}
+.avatar-control{position:absolute;z-index:8;left:18px;bottom:18px;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.avatar-stick{width:112px;height:112px;border-radius:50%;border:2px solid #a9e8ed77;background:radial-gradient(circle,#244a69dd,#081528ee);box-shadow:0 8px 26px #0008,inset 0 0 20px #4ce5e122;touch-action:none;display:grid;place-items:center}
+.avatar-stick i{width:43px;height:43px;border-radius:50%;background:linear-gradient(145deg,#8ffcf0,#3c8fe8);box-shadow:0 0 18px #4ce5e199;transition:transform .04s}
+.avatar-control-label{font-size:11px;color:#d9f9ff;text-shadow:0 2px 6px #000;background:#071426bb;padding:8px 10px;border-radius:9px}
+@media(max-width:650px){.brief-footer{flex-direction:column;align-items:stretch}.brief-footer .action-btn{width:100%}.avatar-stick{width:92px;height:92px}.avatar-stick i{width:36px;height:36px}.avatar-control{left:10px;bottom:10px}}

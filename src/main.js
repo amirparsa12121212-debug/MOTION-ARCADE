@@ -119,40 +119,35 @@ function renderModes(target){$(target).innerHTML=modes.map(m=>`<button class="mo
 function renderGames(){$('#games').innerHTML=games.map((g,i)=>`<button class="game-card" data-game="${i}" style="--glow:${['#50e5df','#7c8bff','#ff9d67'][i%3]}"><div class="game-icon">${g[0]}</div><strong>${g[1]}</strong><small>${g[2]} · سه حالت بازی</small><span class="arrow">↙</span></button>`).join('');$('#games').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(+b.dataset.game))}
 function renderDifficulty(){$('#difficulty').classList.toggle('hidden',selectedMode!=='ai');$('#difficulty').querySelectorAll('[data-level]').forEach(b=>{b.classList.toggle('active',b.dataset.level===aiDifficulty);b.onclick=()=>{aiDifficulty=b.dataset.level;renderDifficulty()}})}
 function updateModeInfo(){renderDifficulty();$('#stageText').textContent='با کنترل لمسی بازی کن؛ هیچ نیازی به دوربین یا تشخیص بدن نیست.';$('#robotStat').classList.toggle('hidden',selectedMode!=='ai');$('#player2Stat').classList.toggle('hidden',selectedMode!=='duo');$('#target2').classList.toggle('hidden',selectedMode==='solo');$('#playersLabel').textContent=selectedMode==='duo'?'بازیکنان':'بازیکن'}
-function openGame(i){
-  if(i===games.length-1){
-    selectedGame=i;
-    const previous=$('#modeDialog');if(previous)previous.remove();
-    const dialog=document.createElement('div');dialog.id='modeDialog';dialog.className='mode-dialog';
-    dialog.innerHTML='<section class="mode-dialog-card" role="dialog" aria-modal="true"><button class="dialog-close" id="closeModeDialog" aria-label="بستن">×</button><div class="eyebrow">POWER BATTLE</div><h2>نبرد قدرت‌ها</h2><p>حالت مسابقه و شخصیت مبارز را انتخاب کن.</p><div class="mode-dialog-options"><button class="mode-choice" data-pick-mode="solo"><span>🧍</span><strong>تک‌نفره</strong><small>SOLO</small></button><button class="mode-choice" data-pick-mode="duo"><span>👥</span><strong>دو نفره</strong><small>2 PLAYERS</small></button><button class="mode-choice" data-pick-mode="ai"><span>🤖</span><strong>با ربات</strong><small>VS AI</small></button></div></section>';
-    $('#app').appendChild(dialog);$('#closeModeDialog').onclick=()=>dialog.remove();
-    dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{const mode=button.dataset.pickMode;dialog.remove();characterHub.chooseMatchPlayers(mode,i,players=>{selectedMode=mode;selectedProfiles=players;characterHub.setGame(i);openPowerBattle()})});
-    return;
-  }
-  const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();
-  const previous=$('#modeDialog');if(previous)previous.remove();
-  const game=games[i];
-  const dialog=document.createElement('div');dialog.id='modeDialog';dialog.className='mode-dialog';
-  dialog.innerHTML=`<section class="mode-dialog-card" role="dialog" aria-modal="true" aria-labelledby="modeDialogTitle">
-    <button class="dialog-close" id="closeModeDialog" aria-label="بستن">×</button>
-    <div class="eyebrow">CHOOSE YOUR EXPERIENCE</div><h2 id="modeDialogTitle">${game[1]}</h2><p>${game[3]}</p>
-    <div class="mode-dialog-options">
-      <button class="mode-choice" data-pick-mode="solo"><span>🧍</span><strong>تک‌نفره</strong><small>SOLO</small></button>
-      <button class="mode-choice" data-pick-mode="duo"><span>👥</span><strong>دو نفره واقعی</strong><small>2 PLAYERS</small></button>
-      <button class="mode-choice" data-pick-mode="ai"><span>🤖</span><strong>رقابت با ربات</strong><small>VS AI</small></button>
-    </div>
-    <p class="dialog-note">بعد از انتخاب حالت، میدان بازی تمام‌صفحه باز می‌شود.</p>
-  </section>`;
-  $('#app').appendChild(dialog);
-  $('#closeModeDialog').onclick=()=>dialog.remove();
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove()});
-  dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{
-    const mode=button.dataset.pickMode;
-    dialog.remove();
-    characterHub.chooseMatchPlayers(mode,i,players=>launchGame(i,mode,players));
-  });
+const gameBriefs=[
+{goal:'در نقش مهاجم وارد زمین شو، مدافعان را جا بگذار و گل بزن.',rules:'توپ را با پاس جلو ببر؛ نزدیک دروازه شوت بزن. گل بیشتر در زمان محدود برنده است.',controls:'جوی‌استیک: حرکت بازیکن • پاس: ارسال توپ • شوت: ضربه به دروازه • سرعت: دویدن'},
+{goal:'در نقش دروازه‌بان از دروازه خودت محافظت کن.',rules:'جهت ضربه حریف را پیش‌بینی کن و به سمت توپ شیرجه بزن. هر مهار امتیاز دارد.',controls:'جوی‌استیک: جابه‌جایی دروازه‌بان • لمس جهت توپ: شیرجه • دکمه مهار: گرفتن توپ'},
+{goal:'بازیکن تنیس باش و توپ را از تور عبور بده.',rules:'توپ را در زمین حریف فرود بیاور؛ ضربه‌های دقیق و برگشت‌های موفق امتیاز می‌گیرند.',controls:'جوی‌استیک: حرکت در زمین • ضربه: فورهند/بک‌هند • سرویس: شروع رالی'},
+{goal:'در رینگ بوکس مبارزه کن و با زمان‌بندی درست امتیاز بگیر.',rules:'ترکیب مشت و دفاع مهم است؛ مراقب انرژی و گارد حریف باش.',controls:'جوی‌استیک: جابه‌جایی • مشت چپ/راست: حمله • گارد: دفاع'},
+{goal:'کماندار میدان باش و هدف‌ها را از فاصله‌های مختلف بزن.',rules:'هدف‌ها با فاصله و سرعت متفاوت ظاهر می‌شوند؛ دقت بالاتر امتیاز بیشتری دارد.',controls:'جوی‌استیک: جابه‌جایی نشانه‌گیر • کشیدن و رهاکردن: شلیک'},
+{goal:'بولر شو و همه پین‌ها را با پرتاب‌های دقیق بینداز.',rules:'زاویه و قدرت پرتاب را تنظیم کن؛ افتادن همه پین‌ها امتیاز کامل دارد.',controls:'جوی‌استیک: تنظیم مسیر • کشیدن توپ به عقب و رهاکردن: پرتاب'},
+{goal:'در زمین بسکتبال حرکت کن، از مدافع عبور کن و توپ را وارد حلقه کن.',rules:'پرتاب از فاصله مناسب و توپ‌گیری دقیق امتیاز بیشتری می‌دهد.',controls:'جوی‌استیک: حرکت بازیکن • دریبل: حفظ توپ • پرتاب: شوت به حلقه'},
+{goal:'در زمین والیبال جای‌گیری کن و توپ را از تور عبور بده.',rules:'دریافت، پاس و اسپک را به ترتیب اجرا کن؛ توپ نباید در زمین تو بخوابد.',controls:'جوی‌استیک: حرکت • دریافت: کنترل توپ • اسپک: ضربه حمله'},
+{goal:'با کاراکتر خودت از مسیر موانع عبور کن و به خط پایان برس.',rules:'مانع‌ها زمان‌بندی متفاوت دارند؛ برخورد باعث کم‌شدن سرعت می‌شود.',controls:'جوی‌استیک: حرکت • پرش: عبور از مانع • سر خوردن: عبور از موانع کوتاه'},
+{goal:'در میدان میوه‌ها حرکت کن و میوه‌های درست را جمع‌آوری یا برش بزن.',rules:'هدف‌های ویژه امتیاز اضافه دارند؛ از هدف‌های اشتباه دوری کن.',controls:'جوی‌استیک: حرکت کاراکتر • لمس/کشیدن: برش هدف'},
+{goal:'سرعت واکنش کاراکترت را در یک میدان رقابتی آزمایش کن.',rules:'به محض ظاهرشدن هدف به آن برس؛ زمان واکنش و دقت در امتیاز اثر دارند.',controls:'جوی‌استیک: حرکت به سمت هدف • لمس هدف: ثبت واکنش'},
+{goal:'در میدان توپ‌ها حرکت کن و توپ‌های امتیازی را جمع کن.',rules:'توپ‌های ویژه امتیاز بیشتری دارند؛ در زمان محدود بیشترین تعداد را جمع کن.',controls:'جوی‌استیک: حرکت کاراکتر • لمس توپ نزدیک: جمع‌آوری'},
+{goal:'در نقش بازیکن پینگ‌پنگ رالی را ادامه بده و حریف را شکست بده.',rules:'زاویه و زمان ضربه تعیین‌کننده‌اند؛ توپ را روی میز حریف فرود بیاور.',controls:'جوی‌استیک: حرکت • ضربه چپ/راست: برگشت توپ'},
+{goal:'در میدان تمرین به سمت هدف‌های متحرک برو و آن‌ها را فعال کن.',rules:'هدف‌های سریع امتیاز بیشتری دارند؛ زنجیره برخوردهای موفق امتیاز ترکیبی می‌دهد.',controls:'جوی‌استیک: حرکت • لمس هدف: فعال‌سازی'},
+{goal:'پنالتی‌زن یا دروازه‌بان باش و در پنج ضربه رقابت کن.',rules:'گوشه دروازه را دقیق انتخاب کن؛ در حالت دو نفره بازیکن دوم دروازه‌بانی می‌کند.',controls:'جوی‌استیک: جای‌گیری • نشانه‌گیری: انتخاب گوشه • شوت: ضربه'},
+{goal:'تیم قدرتت را بساز و در نبرد تاکتیکی حریف را شکست بده.',rules:'۵ کارت قدرت و ۲ ابرقدرت انتخاب کن؛ انرژی، سپر و توانایی اختصاصی شخصیتت را مدیریت کن.',controls:'انتخاب کارت: اجرای حرکت • ابرقدرت: حمله ویژه • زمان‌بندی نوبت: تاکتیک'}];
+function showModeDialog(i){
+ const game=games[i],dialog=document.createElement('div');dialog.id='modeDialog';dialog.className='mode-dialog';
+ dialog.innerHTML=`<section class="mode-dialog-card" role="dialog" aria-modal="true" aria-labelledby="modeDialogTitle"><button class="dialog-close" id="closeModeDialog" aria-label="بستن">×</button><div class="eyebrow">CHOOSE YOUR EXPERIENCE</div><h2 id="modeDialogTitle">${game[1]}</h2><p>حالت رقابت را انتخاب کن؛ سپس شخصیت خودت را برمی‌گزینی.</p><div class="mode-dialog-options"><button class="mode-choice" data-pick-mode="solo"><span>🧍</span><strong>تک‌نفره</strong><small>SOLO</small></button><button class="mode-choice" data-pick-mode="duo"><span>👥</span><strong>دو نفره واقعی</strong><small>2 PLAYERS</small></button><button class="mode-choice" data-pick-mode="ai"><span>🤖</span><strong>رقابت با ربات</strong><small>VS AI</small></button></div><p class="dialog-note">بازیکن داخل میدان با کنترل لمسی حرکت می‌کند؛ بدون دوربین.</p></section>`;
+ $('#app').appendChild(dialog);$('#closeModeDialog').onclick=()=>dialog.remove();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove()});
+ dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{const mode=button.dataset.pickMode;dialog.remove();characterHub.chooseMatchPlayers(mode,i,players=>{if(i===games.length-1){selectedGame=i;selectedMode=mode;selectedProfiles=players;characterHub.setGame(i);openPowerBattle()}else launchGame(i,mode,players)})});
 }
-function launchGame(i,mode,players=[]){
+function openGame(i){
+ const oldPower=$('#powerBattle');if(oldPower)oldPower.remove();const old=$('#modeDialog');if(old)old.remove();
+ const b=gameBriefs[i]||gameBriefs[10],game=games[i],dialog=document.createElement('div');dialog.id='gameBriefing';dialog.className='mode-dialog';
+ dialog.innerHTML=`<section class="mode-dialog-card briefing-card" role="dialog" aria-modal="true" aria-labelledby="briefTitle"><button class="dialog-close" id="closeBrief" aria-label="بستن">×</button><div class="brief-icon">${game[0]}</div><div class="eyebrow">BEFORE YOU PLAY · GAME GUIDE</div><h2 id="briefTitle">${game[1]}</h2><div class="brief-block"><strong>🎯 هدف بازی</strong><p>${b.goal}</p></div><div class="brief-block"><strong>📜 قوانین و امتیازگیری</strong><p>${b.rules}</p></div><div class="brief-block"><strong>🎮 کنترل‌ها</strong><p>${b.controls}</p></div><div class="brief-footer"><span>بدون دوربین و تشخیص بدن</span><button class="action-btn primary" id="briefContinue">انتخاب حالت و شخصیت ←</button></div></section>`;
+ $('#app').appendChild(dialog);$('#closeBrief').onclick=()=>dialog.remove();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove()});$('#briefContinue').onclick=()=>{dialog.remove();showModeDialog(i)};
+}function launchGame(i,mode,players=[]){
   selectedGame=i;selectedMode=mode;selectedProfiles=players;
   $('#stageMain').dataset.game=String(i);
   arena3d.setGame(i);
@@ -223,18 +218,18 @@ function startGame(){
   $('#inputStatus').textContent='کنترل لمسی فعال است • بدون دوربین';
   $('#startBtn').classList.add('hidden');
   $('#stageMain').classList.add('game-running');
-  $('#gameControls').innerHTML=selectedGame===3?boxingControls():selectedGame===14?penaltyControls():'';
-  $('#stageText').textContent=gameInstruction(selectedGame);
+  $('#gameControls').innerHTML=selectedGame===3?boxingControls():selectedGame===14?penaltyControls():selectedGame===0?'':avatarControls();
+  $('#stageText').textContent=gameInstruction(selectedGame);\n  if(selectedGame!==0&&selectedGame!==3&&selectedGame!==14)bindAvatarStick();
   placeTarget('#target',motionGame1?.target||reactionPlayer1.target);
   placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):(motionGameAI?.target||reactionAI.target));
   timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);
   if(selectedGame===0){$('.game-content')?.classList.add('hidden');$('.target-wrap')?.classList.add('hidden');footballGame=new Football3DGame($('#stageMain'),{mode:selectedMode,onGoal:value=>{score=value;$('#score').textContent=value;}});return;}
 }
-function gameInstruction(i){
+function bindAvatarStick(){const stick=$('#avatarStick');if(!stick)return;const nub=stick.querySelector('i');const move=e=>{const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34),len=Math.hypot(dx,dy)||1,x=Math.max(-1,Math.min(1,dx/Math.max(1,len))),y=Math.max(-1,Math.min(1,dy/Math.max(1,len)));arena3d.setPlayerInput(x,y);nub.style.transform='translate('+x*28+'px,'+y*28+'px)'};stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);move(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});const stop=()=>{arena3d.setPlayerInput(0,0);nub.style.transform='translate(0,0)'};stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop)}\nfunction gameInstruction(i){
  const prompts=['توپ را لمس کن تا شوت شود؛ جهت لمس دروازه را تعیین می‌کند.','توپ را در مسیر حرکتش لمس کن تا مهارش کنی.','با لمس توپ، آن را به سمت حریف برگردان.','با دکمه‌های مشت چپ و راست حمله کن و گارد را برای دفاع نگه دار.','روی هدف بزن تا نشانه‌گیری شود؛ سپس شلیک کن.','توپ بولینگ را لمس کن تا به سمت پین‌ها پرتاب شود.','توپ را لمس کن و به سمت حلقه پرتاب کن.','توپ را در هوا لمس کن تا ضربه والیبال ثبت شود.','با دکمه‌های چپ و راست از مانع عبور کن.','میوه‌ها را لمس کن تا برش بخورند.','هدف درخشان را سریع لمس کن.','توپ‌ها را لمس کن و امتیاز بگیر.','توپ را لمس کن تا به سمت زمین حریف برگردد.','هدف درست را لمس کن تا امتیاز بگیری.','نقطه‌ای از دروازه را انتخاب کن و دکمه شوت را بزن.'];
  return prompts[i]||'هدف را لمس کن و امتیاز بگیر.';
 }
-function boxingControls(){if(selectedMode==='duo')return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">P1 👊 چپ</button><button data-player="0" data-action="guard">P1 🛡️ گارد</button><button data-player="1" data-action="punch-left">P2 👊 چپ</button><button data-player="1" data-action="guard">P2 🛡️ گارد</button><button data-player="0" data-action="punch-right">P1 👊 راست</button><button data-player="1" data-action="punch-right">P2 👊 راست</button></div>';return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">👊 مشت چپ</button><button data-player="0" data-action="guard">🛡️ گارد</button><button data-player="0" data-action="punch-right">👊 مشت راست</button></div>'}
+function avatarControls(){return '<div class="avatar-control"><div class="avatar-stick" id="avatarStick" aria-label="جوی‌استیک حرکت"><i></i></div><div class="avatar-control-label">جوی‌استیک حرکت کاراکتر</div></div>'}\nfunction boxingControls(){if(selectedMode==='duo')return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">P1 👊 چپ</button><button data-player="0" data-action="guard">P1 🛡️ گارد</button><button data-player="1" data-action="punch-left">P2 👊 چپ</button><button data-player="1" data-action="guard">P2 🛡️ گارد</button><button data-player="0" data-action="punch-right">P1 👊 راست</button><button data-player="1" data-action="punch-right">P2 👊 راست</button></div>';return '<div class="touch-pad boxing-pad"><button data-player="0" data-action="punch-left">👊 مشت چپ</button><button data-player="0" data-action="guard">🛡️ گارد</button><button data-player="0" data-action="punch-right">👊 مشت راست</button></div>'}
 function penaltyControls(){const keeper=selectedMode==='duo'?'<button data-action="keeper-left">P2 ↙ چپ</button><button data-action="keeper-center">P2 ⬆ وسط</button><button data-action="keeper-right">P2 ↗ راست</button>':'';return '<div class="touch-pad"><button data-action="shoot">⚽ شوت P1</button>'+keeper+'</div>'}
 function registerTap(event,player=0){
  if(!running)return;
@@ -311,9 +306,9 @@ function finishGame(){
  $('#stageText').textContent='امتیاز شما: '+(result?.score??score)+' • بهترین زنجیره: '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');
  $('#startBtn').textContent='دوباره بازی کن';
 }
-function stopGame(){running=false;if(timer)clearInterval(timer);timer=null;footballGame?.dispose();footballGame=null;$('#stageMain')?.querySelector('.football3d-root')?.remove();$('.game-content')?.classList.remove('hidden');$('.target-wrap')?.classList.remove('hidden');$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
+function stopGame(){running=false;arena3d?.setPlayerInput(0,0);if(timer)clearInterval(timer);timer=null;footballGame?.dispose();footballGame=null;$('#stageMain')?.querySelector('.football3d-root')?.remove();$('.game-content')?.classList.remove('hidden');$('.target-wrap')?.classList.remove('hidden');$('#gameControls')&&($('#gameControls').innerHTML='');$('#startBtn')?.classList.remove('hidden');$('#stageMain')?.classList.remove('game-running');}
 // Decorative Three.js environment
 const canvas=document.querySelector('#scene');const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=8;
 const group=new THREE.Group();scene.add(group);const geo=new THREE.IcosahedronGeometry(1.45,1);const mat=new THREE.MeshStandardMaterial({color:0x5b7dff,metalness:.65,roughness:.22,wireframe:true,transparent:true,opacity:.32});const mesh=new THREE.Mesh(geo,mat);group.add(mesh);const torus=new THREE.Mesh(new THREE.TorusGeometry(2.15,.012,8,140),new THREE.MeshBasicMaterial({color:0x4ce5e1,transparent:true,opacity:.5}));torus.rotation.x=1.1;group.add(torus);scene.add(new THREE.AmbientLight(0xffffff,1.5));const light=new THREE.PointLight(0x5deee5,20);light.position.set(3,3,5);scene.add(light);
-function animate(){requestAnimationFrame(animate);group.rotation.y+=.0018;group.rotation.x+=.0007;renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+let decorFrame=0,lastDecorFrame=0;function animate(now=0){decorFrame=requestAnimationFrame(animate);if(document.hidden||!$('#playPanel').classList.contains('hidden'))return;if(now-lastDecorFrame<42)return;lastDecorFrame=now;group.rotation.y+=.0018;group.rotation.x+=.0007;renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});

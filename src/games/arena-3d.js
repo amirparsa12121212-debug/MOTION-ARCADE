@@ -12,7 +12,7 @@ export class Arena3D {
     this.canvas.setAttribute('aria-hidden','true');
     host.prepend(this.canvas);
     this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,alpha:true,antialias:false,powerPreference:'low-power'});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
     this.renderer.setSize(host.clientWidth||640,host.clientHeight||480,false);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.scene=new THREE.Scene();
@@ -24,10 +24,10 @@ export class Arena3D {
     const rim=new THREE.PointLight(0x4ce5e1,22,18);rim.position.set(4,3,-3);this.scene.add(rim);
     this.world=new THREE.Group();this.scene.add(this.world);
     this.clock=new THREE.Clock();
-    this.setGame(10);
+    this.playerInput={x:0,y:0};this.setGame(10);
     this.resizeObserver=new ResizeObserver(()=>this.resize());
     this.resizeObserver.observe(host);
-    this.frame=requestAnimationFrame(()=>this.render());
+    this.visible=true;this.lastFrame=0;this.visibilityObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;if(this.visible&&!this.frame)this.frame=requestAnimationFrame(t=>this.render(t))});this.visibilityObserver.observe(host);this.frame=requestAnimationFrame(t=>this.render(t));
   }
   material(color,metalness=.15,roughness=.55,emissive=0x000000){
     return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.35});
@@ -113,6 +113,6 @@ export class Arena3D {
     this.frame=requestAnimationFrame(()=>this.render());
   }
   dispose(){
-    cancelAnimationFrame(this.frame);this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
+    cancelAnimationFrame(this.frame);this.visibilityObserver?.disconnect();this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
   }
 }

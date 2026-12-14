@@ -16,7 +16,7 @@ export class Football3DGame {
     this.host.appendChild(this.root);
     this.canvas=document.createElement('canvas');this.canvas.className='football3d-canvas';this.root.prepend(this.canvas);
     this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.1;
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x9bc7e8);this.scene.fog=new THREE.Fog(0x9bc7e8,35,90);
     this.camera=new THREE.PerspectiveCamera(54,1,.1,120);
@@ -65,14 +65,13 @@ export class Football3DGame {
       for(let row=0;row<5;row++){
         const z=-25+row*10;
         this.box(8,1.1,9,0x26374a,side*27,1.4+row*.65,z);
-        for(let n=0;n<34;n++){
-          const person=this.sphere(.18,[0x315e9b,0xb63e42,0xe2d6bd,0x27323d,0x55a77c][(n+row)%5],side*(23+Math.random()*7),2+row*.65+Math.random()*.25,z-4+Math.random()*8);
-          person.scale.y=1.5;
-        }
+        const crowdGeo=new THREE.SphereGeometry(.14,6,5),crowdMat=new THREE.MeshLambertMaterial({color:0xffffff}),crowd=new THREE.InstancedMesh(crowdGeo,crowdMat,18),dummy=new THREE.Object3D(),colors=[0x315e9b,0xb63e42,0xe2d6bd,0x27323d,0x55a77c];
+        for(let n=0;n<18;n++){dummy.position.set(side*(23+Math.random()*7),2+row*.65+Math.random()*.25,z-4+Math.random()*8);dummy.scale.set(.85,1.45,.85);dummy.updateMatrix();crowd.setMatrixAt(n,dummy.matrix);crowd.setColorAt(n,new THREE.Color(colors[(n+row)%colors.length]));}
+        this.scene.add(crowd);
       }
       this.box(.25,13,.25,0x4d6074,side*31,7,-4);
       const lamp=this.add(new THREE.Mesh(new THREE.BoxGeometry(1.2,.3,5),new THREE.MeshBasicMaterial({color:0xffffff})),side*31,13,-4);
-      const light=new THREE.PointLight(0xeaf6ff,95,55);light.position.set(side*29,12,-4);this.scene.add(light);
+      const light=new THREE.PointLight(0xeaf6ff,35,38);light.position.set(side*29,12,-4);this.scene.add(light);
     }
     this.player=this.makePlayer(0,15,0x1767d1,0x14233b);
     this.keeper=this.makePlayer(0,-34,0x42c66a,0x163b2a,true);
