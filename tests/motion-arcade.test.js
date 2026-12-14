@@ -82,8 +82,8 @@ test('tennis requires a fast swing toward the alternating target lane',()=>{
   game.start(1000);
   const target=game.snapshot().target;
   assert.equal(target.x,.72);
-  game.update(pose({leftWrist:{x:.2,y:target.y}}),1000);
-  const event=game.update(pose({leftWrist:{x:.72,y:target.y}}),1100);
+  game.update(pose({rightWrist:{x:.2,y:target.y}}),1000);
+  const event=game.update(pose({rightWrist:{x:.72,y:target.y}}),1100);
   assert.equal(event.type,'hit');
 });
 
@@ -112,4 +112,61 @@ test('basketball release is registered on an upward body movement with hands rai
   game.update(grounded,1000);
   const jump=pose({leftWrist:{x:.45,y:.1},rightWrist:{x:.55,y:.1}},{23:{x:.44,y:.58},24:{x:.56,y:.58}});
   assert.equal(game.update(jump,1100).type,'hit');
+});
+
+
+test('bowling needs a forward/downward release in the lane',()=>{
+  const game=new MotionArcadeGame({gameIndex:5,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  game.update(pose({rightWrist:{x:target.x,y:target.y-.2}}),1000);
+  assert.equal(game.update(pose({rightWrist:{x:target.x,y:target.y}}),1100).type,'hit');
+});
+
+test('volleyball needs an overhead spike rather than a stationary touch',()=>{
+  const game=new MotionArcadeGame({gameIndex:7,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  game.update(pose({leftWrist:{x:target.x,y:.58}}),1000);
+  assert.equal(game.update(pose({leftWrist:{x:target.x,y:.38}}),1100).type,'hit');
+});
+
+test('obstacle run requires a lateral torso dodge into the safe lane',()=>{
+  const game=new MotionArcadeGame({gameIndex:8,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  game.update(pose({},{"23":{x:.25,y:.62},"24":{x:.37,y:.62}}),1000);
+  const event=game.update(pose({},{"23":{x:.44,y:.62},"24":{x:.56,y:.62}}),1100);
+  assert.equal(event.type,'hit');
+});
+
+test('ball catch requires both hands to close around the ball',()=>{
+  const game=new MotionArcadeGame({gameIndex:11,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  const event=game.update(pose({leftWrist:{x:target.x-.04,y:target.y},rightWrist:{x:target.x+.04,y:target.y}}),1100);
+  assert.equal(event.type,'hit');
+});
+
+test('ping pong requires the active side hand to return the ball quickly',()=>{
+  const game=new MotionArcadeGame({gameIndex:12,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  game.update(pose({rightWrist:{x:.2,y:target.y}}),1000);
+  assert.equal(game.update(pose({rightWrist:{x:.72,y:target.y}}),1100).type,'hit');
+});
+
+test('target rush requires the hand assigned to the active target side',()=>{
+  const game=new MotionArcadeGame({gameIndex:13,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  assert.equal(game.update(pose({rightWrist:{x:target.x,y:target.y}}),1100).type,'hit');
+});
+
+test('goalkeeper can save an incoming ball but a hand outside the target cannot score',()=>{
+  const game=new MotionArcadeGame({gameIndex:1,random:()=>.5});
+  game.start(1000);
+  const target=game.snapshot().target;
+  assert.equal(game.update(pose({leftWrist:{x:target.x+.4,y:target.y}}),1100),null);
+  assert.equal(game.update(pose({leftWrist:{x:target.x,y:target.y}}),1200).type,'hit');
 });
