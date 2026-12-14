@@ -22,7 +22,10 @@ test('player tracker preserves identities when two players cross',()=>{
   tracker.update([pose(.40),pose(.60)],500);
   tracker.update([pose(.45),pose(.55)],600);
   tracker.update([pose(.47),pose(.53)],700);
-  const crossed=tracker.update([pose(.53),pose(.47)],800);
+  tracker.update([pose(.58),pose(.42)],900);
+  tracker.update([pose(.63),pose(.37)],1000);
+  tracker.update([pose(.68),pose(.32)],1100);
+  const crossed=tracker.update([pose(.75),pose(.25)],1200);
   assert.equal(crossed.find(p=>p.center.x>.7).id,leftId);
   assert.equal(crossed.find(p=>p.center.x<.3).id,rightId);
 });
