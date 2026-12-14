@@ -3,6 +3,7 @@ import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 import './style.css';
 import { orderPlayers, smoothLandmarks, handPoints } from './core/pose-utils.js';
 import { ReactionGame } from './games/reaction-game.js';
+import { PenaltyKingGame } from './games/penalty-king.js';
 
 const games = [
   ['⚽','فوتبال','Football','حرکت پا برای شوت به دروازه'],
@@ -23,7 +24,7 @@ const games = [
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
-let selectedGame = 10, selectedMode = 'solo', aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, aiNextAt=0;
+let selectedGame = 10, selectedMode = 'solo', aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
 const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
@@ -126,14 +127,47 @@ $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
 
 async function setupPose(){if(landmarker)return landmarker;const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});return landmarker}
-async function startGame(){if(running)return;$('#startBtn').disabled=true;$('#cameraStatus').textContent='در حال آماده‌سازی دوربین و مدل تشخیص حرکت...';try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('این محیط از دوربین پشتیبانی نمی‌کند؛ برنامه را با HTTPS اجرا کن.');await setupPose();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});const video=$('#camera');video.srcObject=stream;await video.play();$('#cameraPlaceholder').classList.add('hidden');running=true;score=0;aiScore=0;seconds=30;smoothPlayers=[];reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?reactionPlayer2.target:reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#cameraStatus').textContent='خطا: '+(e.message||'دسترسی به دوربین ممکن نشد.');$('#stageText').textContent='اجازه دسترسی دوربین را بررسی کن و دوباره تلاش کن.';$('#startBtn').disabled=false}}
+async function startGame(){if(running)return;$('#startBtn').disabled=true;$('#cameraStatus').textContent='در حال آماده‌سازی دوربین و مدل تشخیص حرکت...';try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('این محیط از دوربین پشتیبانی نمی‌کند؛ برنامه را با HTTPS اجرا کن.');await setupPose();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});const video=$('#camera');video.srcObject=stream;await video.play();$('#cameraPlaceholder').classList.add('hidden');running=true;score=0;aiScore=0;seconds=30;smoothPlayers=[];reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?reactionPlayer2.target:reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#cameraStatus').textContent='خطا: '+(e.message||'دسترسی به دوربین ممکن نشد.');$('#stageText').textContent='اجازه دسترسی دوربین را بررسی کن و دوباره تلاش کن.';$('#startBtn').disabled=false}}
 function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
 function trackFrame(){if(!running)return;const video=$('#camera');if(video.readyState>=2){const result=landmarker.detectForVideo(video,performance.now());const ordered=orderPlayers(result.landmarks||[]).reverse();drawAvatar(result.landmarks||[]);poseCount=ordered.length;$('#players').textContent=poseCount;smoothPlayers=ordered.map((p,i)=>smoothLandmarks(smoothPlayers[i],p.landmarks));const now=performance.now();if(selectedMode==='duo'&&poseCount<2){$('#cameraStatus').textContent='برای بازی دونفره، هر دو نفر باید هم‌زمان در کادر دیده شوند.'}else if(poseCount){$('#cameraStatus').textContent='ردیابی فعال • '+poseCount+' نفر شناسایی شدند.'}
+if(selectedGame===14&&penaltyGame){runPenaltyFrame(now);raf=requestAnimationFrame(trackFrame);return}
 const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));if(reactionPlayer1){reactionPlayer1.update(now);let firstHit=false;for(const hand of hands1){if(reactionPlayer1.hit(hand,now)){firstHit=true;break}}if(firstHit){score=reactionPlayer1.score;$('#score').textContent=score;$('#target').classList.add('hit');setTimeout(()=>$('#target')?.classList.remove('hit'),120)}placeTarget('#target',reactionPlayer1.target)}
 if(selectedMode==='duo'&&smoothPlayers[1]){const hands2=handPoints(smoothPlayers[1]).map(hand=>({x:1-hand.x,y:hand.y}));reactionPlayer2.update(now);let secondHit=false;for(const hand of hands2){if(reactionPlayer2.hit(hand,now)){secondHit=true;break}}if(secondHit){$('#score2').textContent=reactionPlayer2.score;$('#target2').classList.add('hit');setTimeout(()=>$('#target2')?.classList.remove('hit'),120)}placeTarget('#target2',reactionPlayer2.target)}
 if(selectedMode==='ai'&&reactionAI){reactionAI.update(now);if(now>=aiNextAt&&reactionAI.target){reactionAI.hit({x:reactionAI.target.x,y:reactionAI.target.y},now);aiScore=reactionAI.score;$('#robotScore').textContent=aiScore;const delay=aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900;aiNextAt=now+delay}placeTarget('#target2',reactionAI.target)}
 }raf=requestAnimationFrame(trackFrame)}
-function finishGame(){const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
+function runPenaltyFrame(now){
+  const first=smoothPlayers[0],second=smoothPlayers[1];
+  const wrists=handPoints(first);
+  if(wrists.length){const aim=wrists[0];penaltyGame.setAim({x:1-aim.x,y:aim.y});placeTarget('#target',penaltyGame.aim)}
+  if(selectedMode==='duo'&&second){
+    const keeperHands=handPoints(second);
+    if(keeperHands.length){const p=keeperHands[0];penaltyGame.setKeeperPosition({x:1-p.x,y:p.y});placeTarget('#target2',penaltyGame.keeper)}
+  }else if(selectedMode==='ai'){
+    const keeper=penaltyGame.chooseAIKeeperPosition.bind(penaltyGame);
+    // AI keeper position is selected by the rules engine at shot resolution.
+    $('#robotScore').textContent=penaltyGame.saves;
+  }
+  const foot=first?.[27]&&first?.[28]?(first[27].y<first[28].y?first[27]:first[28]):(first?.[27]||first?.[28]);
+  if(foot&&(foot.visibility??1)>.55){
+    const previous=lastFootPositions[0];
+    const dt=previous?Math.max(.016,(now-previous.at)/1000):1;
+    const speed=previous?Math.hypot(foot.x-previous.x,foot.y-previous.y)/dt:0;
+    lastFootPositions[0]={x:foot.x,y:foot.y,at:now};
+    if(speed>1.15&&penaltyGame.phase==='aiming'){
+      const shot=penaltyGame.registerKick({speed,now});
+      if(shot){
+        $('#score').textContent=penaltyGame.score;
+        $('#stageTitle').textContent=shot.goal?'گل شد! ⚽':'مهار شد!';
+        $('#stageText').textContent=shot.goal?'ضربه دقیق بود؛ برای شوت بعدی آماده شو.':'دروازه‌بان توپ را مهار کرد؛ هدف‌گیری را تغییر بده.';
+        $('#cameraStatus').textContent='شوت '+shot.number+' از ۵';
+        if(selectedMode==='ai')$('#robotScore').textContent=penaltyGame.saves;
+        if(penaltyGame.phase==='finished'){setTimeout(()=>finishGame(),900)}
+        else setTimeout(()=>{if(running&&penaltyGame.phase==='result'){penaltyGame.nextShot();$('#stageTitle').textContent='شوت بعدی';$('#stageText').textContent='با دست هدف را انتخاب کن و با حرکت پا شوت بزن.'}},950);
+      }
+    }
+  }else lastFootPositions[0]=null;
+}
+function finishGame(){if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').disabled=false;$('#startBtn').textContent='شروع دوباره';return}const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
 function stopGame(){running=false;if(raf)cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#camera');if(v)v.srcObject=null;const p=$('#cameraPlaceholder');if(p)p.classList.remove('hidden');const s=$('#startBtn');if(s){s.disabled=false;s.textContent='فعال‌سازی دوربین و شروع'}smoothPlayers=[]}
 function drawAvatar(poses){const canvas=$('#avatarLayer');const video=$('#camera');if(!canvas||!video)return;const w=video.clientWidth||640,h=video.clientHeight||360,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px'}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];for(const pose of poses){ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#63f7e8';ctx.shadowColor='#45f5e0';ctx.shadowBlur=15;for(const pair of links){const p=pose[pair[0]],q=pose[pair[1]];if(p&&q&&(p.visibility??1)>.45&&(q.visibility??1)>.45){ctx.beginPath();ctx.moveTo((1-p.x)*w,p.y*h);ctx.lineTo((1-q.x)*w,q.y*h);ctx.stroke()}}ctx.fillStyle='#f4ffff';for(const i of [0,11,12,15,16,27,28]){const p=pose[i];if(p&&(p.visibility??1)>.45){ctx.beginPath();ctx.arc((1-p.x)*w,p.y*h,i===0?9:5,0,Math.PI*2);ctx.fill()}}}$('#frameGuide')?.classList.toggle('ready',poses.length>0)}
 window.addEventListener('beforeunload',stopGame);
