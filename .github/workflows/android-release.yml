@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run gameplay and tracking tests
+      - name: Run touch gameplay tests
         run: npm test
 
       - name: Build web app
