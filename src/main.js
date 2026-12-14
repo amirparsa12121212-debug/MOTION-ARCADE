@@ -106,7 +106,7 @@ function openPowerBattle(){
     <p class="battle-log" id="battleLog">${ended?(energy[0]===energy[1]?'مساوی!':energy[0]>energy[1]?'بازیکن اول برنده شد!':'بازیکن دوم برنده شد!'):(selectedMode==='duo'?(turn%2===0?'بازیکن اول، کارت خود را انتخاب کن.':'بازیکن دوم، کارت خود را انتخاب کن.'):'نوبت توست؛ کارتت را انتخاب کن.')}</p>
     <button class="action-btn primary" id="battleAgain">${ended?'دوباره بازی کن':'شروع دوباره نبرد'}</button>`;
     try{root._powerScene=mountPowerBattleScene($('#powerThreeStage'),turn)}catch(sceneError){console.warn('POWER BATTLE 3D scene fallback:',sceneError)}
-    $('#powerExit').onclick=()=>draw();$('#battleAgain').onclick=()=>{if(ended){round++;battle()}else{energy=[100,100];shields=[0,0];comboStacks=[0,0];weakened=[0,0];turn=0;renderBattle()}};
+    $('#powerExit').onclick=()=>{root._powerScene?.dispose();draw()};$('#battleAgain').onclick=()=>{if(ended){round++;battle()}else{energy=[100,100];shields=[0,0];comboStacks=[0,0];weakened=[0,0];turn=0;renderBattle()}};
     root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playCard(+b.dataset.play,false));
     root.querySelectorAll('[data-ultimate]').forEach(b=>b.onclick=()=>playCard(+b.dataset.ultimate,true));
   };
