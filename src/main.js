@@ -56,7 +56,7 @@ function openPowerBattle(){
   let root=$('#powerBattle');if(!root){root=document.createElement('section');root.id='powerBattle';root.className='power-arena';$('#app').appendChild(root)}
   const draw=()=>{root.innerHTML=`
     <header class="power-top"><button class="back-btn" id="powerBack">بازگشت</button><div><div class="eyebrow">MOTION ARCADE ORIGINAL</div><h1>⚡ POWER BATTLE</h1><p>نبرد تاکتیکی قدرت‌ها</p></div><div class="live-pill">ROUND ${round}</div></header>
-    <div class="power-intro"><strong>تیم قدرتت را بساز</strong><span>۵ کارت قدرت و ۲ ابرقدرت انتخاب کن.</span><b>${chosen.length}/5 کارت • ${chosenSup.length}/2 ابرقدرت</b></div><div class="power-mode-choices"><strong>حالت رقابت:</strong><button class="mode-btn active" data-pmode="solo">تک‌نفره</button><button class="mode-btn" data-pmode="duo">دو نفره</button><button class="mode-btn" data-pmode="ai">با ربات</button></div>
+    <div class="power-intro"><strong>تیم قدرتت را بساز</strong><span>۵ کارت قدرت و ۲ ابرقدرت انتخاب کن.</span><b>${chosen.length}/5 کارت • ${chosenSup.length}/2 ابرقدرت</b></div><div class="power-mode-choices"><strong>حالت رقابت:</strong><button class="mode-btn ${selectedMode==='solo'?'active':''}" data-pmode="solo">تک‌نفره</button><button class="mode-btn ${selectedMode==='duo'?'active':''}" data-pmode="duo">دو نفره</button><button class="mode-btn ${selectedMode==='ai'?'active':''}" data-pmode="ai">با ربات</button></div>
     <h3>۲۰ قدرت اصلی</h3><div class="power-grid">${powers.map((p,i)=>`<button class="power-card ${chosen.includes(i)?'picked':''}" data-power="${i}" ${chosen.length>=5&&!chosen.includes(i)?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small><em>${p[3]?'قدرت '+p[3]: 'دفاع / پشتیبانی'}</em></button>`).join('')}</div>
     <h3>ابرقدرت‌ها</h3><div class="super-grid">${supers.map((p,i)=>`<button class="super-card ${chosenSup.includes(i)?'picked':''}" data-super="${i}" ${chosenSup.length>=2&&!chosenSup.includes(i)?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
     <div class="power-action"><button class="action-btn primary" id="powerStart" ${chosen.length!==5||chosenSup.length!==2?'disabled':''}>ورود به نبرد</button></div>`;
@@ -69,17 +69,19 @@ function openPowerBattle(){
   const battle=()=>{energy=[100,100];turn=0;ended=false;const selected=chosen.map(i=>powers[i]);const supersPicked=chosenSup.map(i=>supers[i]);const renderBattle=()=>{root.innerHTML=`
     <header class="power-top"><button class="back-btn" id="powerExit">خروج</button><div><div class="eyebrow">POWER BATTLE ARENA</div><h1>نبرد شروع شد!</h1></div><div class="live-pill">TURN ${turn+1}</div></header>
     <div class="combatants"><div class="fighter"><span>🧑‍🚀</span><strong>تو</strong><div class="energy"><i style="width:${energy[0]}%"></i></div><b>${energy[0]} انرژی</b></div><div class="versus">VS</div><div class="fighter"><span>🤖</span><strong>${selectedMode==='duo'?'بازیکن دوم':'ربات'}</strong><div class="energy enemy"><i style="width:${energy[1]}%"></i></div><b>${energy[1]} انرژی</b></div></div>
-    <h3>کارت‌های تو — یکی را انتخاب کن</h3><div class="battle-hand">${selected.map((p,i)=>`<button class="power-card" data-play="${i}" ${ended?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
+    <h3>${selectedMode==='duo'?(turn%2===0?'نوبت بازیکن اول':'نوبت بازیکن دوم'):'کارت‌های تو — یکی را انتخاب کن'}</h3><div class="battle-hand">${selected.map((p,i)=>`<button class="power-card" data-play="${i}" ${ended?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
     <h3>ابرقدرت‌های ویژه</h3><div class="battle-hand">${supersPicked.map((p,i)=>`<button class="super-card" data-ultimate="${i}" ${ended?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
-    <p class="battle-log" id="battleLog">${ended?(energy[0]===energy[1]?'مساوی!':energy[0]>energy[1]?'تو برنده شدی!':'حریف برنده شد!'):'نوبت توست؛ کارتت را انتخاب کن.'}</p>
+    <p class="battle-log" id="battleLog">${ended?(energy[0]===energy[1]?'مساوی!':energy[0]>energy[1]?'بازیکن اول برنده شد!':'بازیکن دوم برنده شد!'):(selectedMode==='duo'?(turn%2===0?'بازیکن اول، کارت خود را انتخاب کن.':'بازیکن دوم، کارت خود را انتخاب کن.'):'نوبت توست؛ کارتت را انتخاب کن.')}</p>
     <button class="action-btn primary" id="battleAgain">${ended?'دوباره بازی کن':'شروع دوباره نبرد'}</button>`;
     $('#powerExit').onclick=()=>draw();$('#battleAgain').onclick=()=>{if(ended){round++;battle()}else{energy=[100,100];turn=0;renderBattle()}};
     root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playCard(+b.dataset.play,false));
     root.querySelectorAll('[data-ultimate]').forEach(b=>b.onclick=()=>playCard(+b.dataset.ultimate,true));
   };
-  const playCard=(i,ultimate)=>{if(ended)return;const p=ultimate?supersPicked[i]:selected[i];if(ultimate){energy[1]=Math.max(0,energy[1]-30);energy[0]=Math.min(100,energy[0]+10)}else{const amount=p[3];if(p[1]==='درمان'||p[1]==='سپر انرژی'||p[1]==='ریشه'||p[1]==='کریستال'){energy[0]=Math.min(100,energy[0]+(p[1]==='درمان'?22:12))}else energy[1]=Math.max(0,energy[1]-amount)}
-    if(selectedMode!=='duo'&&energy[1]>0){const reply=selected[Math.floor(Math.random()*selected.length)];energy[0]=Math.max(0,energy[0]-(reply[3]?Math.max(6,Math.round(reply[3]*.55)):8))}
-    turn++;ended=energy[0]<=0||energy[1]<=0||turn>=10;renderBattle();};
+  const applyPower=(actor,p,ultimate)=>{const opponent=1-actor;if(ultimate){energy[opponent]=Math.max(0,energy[opponent]-30);energy[actor]=Math.min(100,energy[actor]+10);return}const healing=['درمان','سپر انرژی','ریشه','کریستال'].includes(p[1]);if(healing)energy[actor]=Math.min(100,energy[actor]+(p[1]==='درمان'?22:12));else energy[opponent]=Math.max(0,energy[opponent]-p[3]);};
+  const chooseAI=()=>{const attack=selected.filter(p=>p[3]>0).sort((a,b)=>b[3]-a[3]);const support=selected.filter(p=>p[3]===0);if(energy[1]<42&&support.length)return support[0];return attack[0]||selected[0]};
+  const playCard=(i,ultimate)=>{if(ended)return;const actor=selectedMode==='duo'?(turn%2):0;const p=ultimate?supersPicked[i]:selected[i];applyPower(actor,p,ultimate);
+    if(selectedMode==='ai'&&energy[1]>0){const reply=chooseAI();applyPower(1,reply,false)}
+    turn++;ended=energy[0]<=0||energy[1]<=0||turn>=(selectedMode==='duo'?12:10);renderBattle();};
   renderBattle();};
   draw();
 }
@@ -143,8 +145,7 @@ function runPenaltyFrame(now){
     const keeperHands=handPoints(second);
     if(keeperHands.length){const p=keeperHands[0];penaltyGame.setKeeperPosition({x:1-p.x,y:p.y});placeTarget('#target2',penaltyGame.keeper)}
   }else if(selectedMode==='ai'){
-    const keeper=penaltyGame.chooseAIKeeperPosition.bind(penaltyGame);
-    // AI keeper position is selected by the rules engine at shot resolution.
+    // AI goalkeeper chooses a position when the shot is resolved by the rules engine.
     $('#robotScore').textContent=penaltyGame.saves;
   }
   const foot=first?.[27]&&first?.[28]?(first[27].y<first[28].y?first[27]:first[28]):(first?.[27]||first?.[28]);
