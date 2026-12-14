@@ -1,0 +1,118 @@
+import * as THREE from 'three';
+
+/**
+ * Lightweight per-game 3D arena layer. It is decorative/game-space geometry,
+ * while MediaPipe remains responsible for motion input and hit detection.
+ */
+export class Arena3D {
+  constructor(host) {
+    this.host=host;
+    this.canvas=document.createElement('canvas');
+    this.canvas.className='arena-3d-canvas';
+    this.canvas.setAttribute('aria-hidden','true');
+    host.prepend(this.canvas);
+    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,alpha:true,antialias:false,powerPreference:'low-power'});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+    this.renderer.setSize(host.clientWidth||640,host.clientHeight||480,false);
+    this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+    this.scene=new THREE.Scene();
+    this.camera=new THREE.PerspectiveCamera(42,1,.1,80);
+    this.camera.position.set(0,4.7,10.5);
+    this.camera.lookAt(0,1.1,0);
+    this.scene.add(new THREE.HemisphereLight(0xc8f7ff,0x10152e,2.1));
+    const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-4,8,6);this.scene.add(key);
+    const rim=new THREE.PointLight(0x4ce5e1,22,18);rim.position.set(4,3,-3);this.scene.add(rim);
+    this.world=new THREE.Group();this.scene.add(this.world);
+    this.clock=new THREE.Clock();
+    this.setGame(10);
+    this.resizeObserver=new ResizeObserver(()=>this.resize());
+    this.resizeObserver.observe(host);
+    this.frame=requestAnimationFrame(()=>this.render());
+  }
+  material(color,metalness=.15,roughness=.55,emissive=0x000000){
+    return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.35});
+  }
+  add(mesh,x=0,y=0,z=0){mesh.position.set(x,y,z);this.world.add(mesh);return mesh;}
+  box(w,h,d,color,x,y,z,edge=false){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),this.material(color,.25,.48,edge?color:0));
+    return this.add(m,x,y,z);
+  }
+  sphere(r,color,x,y,z){return this.add(new THREE.Mesh(new THREE.SphereGeometry(r,20,14),this.material(color,.25,.28,color)),x,y,z);}
+  cylinder(r1,r2,h,color,x,y,z,segments=24){
+    return this.add(new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),this.material(color,.35,.4)),x,y,z);
+  }
+  line(points,color=0x72f4e8,r=.025){
+    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+    return this.add(new THREE.Mesh(new THREE.TubeGeometry(curve,48,r,6,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8})));
+  }
+  clear(){while(this.world.children.length){const o=this.world.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}}
+  setGame(index){
+    this.clear();this.gameIndex=index;
+    const floor=this.box(12,.12,12,0x111d37,0,-.08,0);
+    floor.material.roughness=.88;
+    for(let i=-5;i<=5;i++){
+      this.box(.012,.012,10,0x31516d,i,.0,0);
+      this.box(10,.012,.012,0x31516d,0,.0,i);
+    }
+    const cyan=0x4ce5e1,violet=0x9275ff,orange=0xff9a62,white=0xdcecff;
+    switch(index){
+      case 0: // football pitch + goal
+        this.box(7,.05,4,0x155b50,0,.02,0);this.line([[-3,.08,-1.7],[3,.08,-1.7],[3,.08,1.7],[-3,.08,1.7],[-3,.08,-1.7]],white,.025);
+        this.box(2.8,1.7,.12,white,0,.9,-2);this.box(.08,1.8,.12,white,-1.4,.9,-2);this.box(.08,1.8,.12,white,1.4,.9,-2);
+        this.sphere(.22,white,0,.38,1);break;
+      case 1: // goalkeeper goal mouth
+        this.box(5,.06,3,0x173b4c,0,.03,0);this.box(3.8,2.5,.12,white,0,1.25,-2.1);this.box(.08,2.5,.12,white,-1.9,1.25,-2.1);this.box(.08,2.5,.12,white,1.9,1.25,-2.1);
+        for(let x=-1.7;x<=1.71;x+=.35)this.box(.012,2.3,.012,cyan,x,1.2,-2.04);
+        this.sphere(.24,orange,0,1.15,-.3);break;
+      case 2: case 12: // tennis / ping pong court table
+        this.box(6,.08,3.8,0x176c72,0,.03,0);this.box(.06,.015,3.7,white,0,.09,0);this.box(5.8,.02,.035,white,0,.1,0);
+        if(index===12){this.box(2.8,.22,1.55,0x2479a0,0,.25,0);this.box(.06,.5,.08,white,0,.58,0);this.sphere(.13,orange,1,.7,.5)}
+        else {this.box(.05,.9,.08,white,0,.48,0);this.sphere(.16,orange,-1,.45,0)}break;
+      case 4: // archery range
+        this.box(5,.05,3,0x202c48,0,.02,0);for(let r=1.1;r>.12;r-=.22){const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(r,.045,8,64),this.material(r<.3?orange:cyan)),0,1.35,-2.2);ring.rotation.x=0}
+        this.cylinder(.035,.035,1.4,white,0,.8,1.4);break;
+      case 5: // bowling lane + pins
+        this.box(3,.08,6,0x805a37,0,.03,-.2);this.box(.12,.12,6,white,-1.55,.12,-.2);this.box(.12,.12,6,white,1.55,.12,-.2);
+        for(let row=0;row<4;row++)for(let col=0;col<=row;col++){const x=(col-row/2)*.38,z=-2.2-row*.42;this.cylinder(.13,.08,.42,white,x,.34,z);this.sphere(.085,orange,x,.59,z)}
+        this.sphere(.28,cyan,0,.36,1.6);break;
+      case 6: // basketball court + hoop
+        this.box(6,.05,4,0x8b542f,0,.02,0);this.line([[-2.8,.07,-1.8],[2.8,.07,-1.8],[2.8,.07,1.8],[-2.8,.07,1.8],[-2.8,.07,-1.8]],white);
+        this.box(.12,2,.12,white,0,1,-2);this.box(1.3,.8,.08,white,0,2,-1.9);const hoop=this.add(new THREE.Mesh(new THREE.TorusGeometry(.42,.055,10,36),this.material(orange)),0,1.65,-1.55);hoop.rotation.x=Math.PI/2;
+        this.sphere(.22,orange,0,.4,1);break;
+      case 7: // volleyball court + net
+        this.box(6,.05,4,0xc58b50,0,.02,0);this.line([[-3,.08,-2],[3,.08,-2],[3,.08,2],[-3,.08,2],[-3,.08,-2]],white);
+        this.box(.07,1.7,.07,white,-2,.85,0);this.box(.07,1.7,.07,white,2,.85,0);this.box(4,.06,.08,cyan,0,1.2,0);this.sphere(.23,orange,0,1.9,-.6);break;
+      case 8: // obstacle lanes and gates
+        this.box(6,.05,5,0x243b52,0,.02,0);
+        for(let x of [-1.8,0,1.8]){this.box(.12,1.6,.12,cyan,x, .8,-1.8);this.box(.12,1.6,.12,cyan,x,.8,1.8);this.box(1.8,.1,.12,violet,x,.35,0)}
+        break;
+      case 9: // fruit slice garden
+        this.box(6,.05,5,0x164b42,0,.02,0);for(let i=0;i<8;i++){const x=-2.3+(i%4)*1.5,z=-1.2+Math.floor(i/4)*2;this.cylinder(.045,.045,.8,0x397d55,x,.45,z);this.sphere(.32,[0xff536c,0xffb83f,0x62d98a,0xff6e3b][i%4],x,.95,z)}
+        break;
+      case 11: // catch zone
+        this.box(5,.05,4,0x193b58,0,.02,0);for(let i=0;i<5;i++){this.sphere(.16,cyan,-2+i,1.1,-.8+(i%2)*1.4)}
+        break;
+      case 13: // target rush
+        this.box(6,.05,4,0x202d4d,0,.02,0);for(let i=0;i<5;i++){const x=-2+i;const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(.35+i%2*.12,.055,8,32),this.material(i%2?violet:cyan)),x,.95,-1.5+(i%2));ring.rotation.y=.18}
+        break;
+      default: // reaction / fallback arcade arena
+        this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
+    }
+  }
+  resize(){
+    if(!this.renderer||!this.host)return;
+    const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);
+    this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+  }
+  render(){
+    if(!this.renderer)return;
+    const t=this.clock.getElapsedTime();
+    this.world.rotation.y=Math.sin(t*.16)*.035;
+    this.world.position.y=Math.sin(t*.7)*.025;
+    this.renderer.render(this.scene,this.camera);
+    this.frame=requestAnimationFrame(()=>this.render());
+  }
+  dispose(){
+    cancelAnimationFrame(this.frame);this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
+  }
+}
