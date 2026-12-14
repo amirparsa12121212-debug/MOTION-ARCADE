@@ -112,7 +112,11 @@ export function mountPowerBattleScene(host, turn = 0) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       renderer.dispose();
-      particlesGeometry.dispose();
+      scene.traverse(object => {
+        object.geometry?.dispose();
+        if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+        else object.material?.dispose();
+      });
       host.replaceChildren();
     }
   };
