@@ -49,12 +49,6 @@ export class Arena3D {
   setGame(index){
     this.clear();this.hands?.parent?.remove(this.hands);this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
     this.camera.position.set(0,1.62,4.35);this.camera.rotation.set(0,0,0);this.camera.lookAt(0,1.62,-5);
-    const floor=this.box(12,.12,12,0x111d37,0,-.08,0);
-    floor.material.roughness=.88;
-    for(let i=-5;i<=5;i++){
-      this.box(.012,.012,10,0x31516d,i,.0,0);
-      this.box(10,.012,.012,0x31516d,0,.0,i);
-    }
     const cyan=0x4ce5e1,violet=0x9275ff,orange=0xff9a62,white=0xdcecff;
     switch(index){
       case 0: // football pitch + goal
@@ -103,6 +97,22 @@ export class Arena3D {
         break;
       case 13: // target rush
         this.box(6,.05,4,0x202d4d,0,.02,0);for(let i=0;i<5;i++){const x=-2+i;const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(.35+i%2*.12,.055,8,32),this.material(i%2?violet:cyan)),x,.95,-1.5+(i%2));ring.rotation.y=.18}
+        break;
+      case 14: // penalty king: first-person penalty spot facing a full goal
+        this.box(7,.06,8,0x17603b,0,.02,0);
+        for(let z=-3.5;z<=3.51;z+=.7)this.box(6.8,.008,.012,0x2a8651,0,.06,z);
+        this.box(4.2,2.7,.16,white,0,1.38,-3.1);
+        this.box(.12,2.85,.16,white,-2.1,1.4,-3.1);
+        this.box(.12,2.85,.16,white,2.1,1.4,-3.1);
+        this.box(4.3,.12,.16,white,0,2.78,-3.1);
+        for(let x=-1.95;x<=1.96;x+=.3)this.line([[x,.08,-3.02],[x,2.7,-3.02]],0xb7d2e8,.009);
+        for(let y=.35;y<2.7;y+=.35)this.line([[-2.05,y,-3.02],[2.05,y,-3.02]],0xb7d2e8,.009);
+        this.line([[-2.2,.08,1.6],[2.2,.08,1.6]],white,.025);
+        this.sphere(.22,orange,0,.28,1.1);
+        for(const side of [-1,1]){
+          const lamp=this.box(.12,4,.12,0x52667c,side*3.35,2,-2.7);
+          const glow=this.add(new THREE.PointLight(0xdff5ff,18,8),side*3.2,3.8,-2.5);
+        }
         break;
       case 15: // power battle energy arena
         this.box(7,.08,7,0x171b3c,0,.03,0);
@@ -172,7 +182,7 @@ export class Arena3D {
     this.camera.lookAt(this.camera.position.x+input.x*.16,1.62,this.camera.position.z-5);
     if(this.hands){this.hands.position.y=moving?Math.sin(t*9)*.018:0;this.hands.rotation.z=-input.x*.055;this.hands.rotation.x=input.y*.025;}
     this.renderer.render(this.scene,this.camera);
-    if(moving)this.frame=requestAnimationFrame(t=>this.render(t));
+    this.frame=requestAnimationFrame(t=>this.render(t));
   }
   dispose(){
     cancelAnimationFrame(this.frame);document.removeEventListener('visibilitychange',this.visibilityHandler);this.visibilityObserver?.disconnect();this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
