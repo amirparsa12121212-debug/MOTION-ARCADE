@@ -10,6 +10,7 @@ import { BoxingGame } from './games/boxing-game.js';
 import { Arena3D } from './games/arena-3d.js';
 import { CHARACTERS } from './core/character-roster.js';
 import { characterPortrait } from './core/character-portrait.js';
+import { mountPowerBattleScene } from './games/power-battle-scene.js';
 
 const games = [
   ['⚽','فوتبال','Football','حرکت پا برای شوت به دروازه'],
@@ -94,16 +95,17 @@ function openPowerBattle(){
     
     root.querySelectorAll('[data-power]').forEach(b=>b.onclick=()=>{const n=+b.dataset.power;chosen=chosen.includes(n)?chosen.filter(x=>x!==n):chosen.length<5?[...chosen,n]:chosen;draw()});
     root.querySelectorAll('[data-super]').forEach(b=>b.onclick=()=>{const n=+b.dataset.super;chosenSup=chosenSup.includes(n)?chosenSup.filter(x=>x!==n):chosenSup.length<2?[...chosenSup,n]:chosenSup;draw()});
-    $('#powerBack').onclick=()=>{root.remove()};
+    $('#powerBack').onclick=()=>{root._powerScene?.dispose();root.remove()};
     $('#powerStart').onclick=()=>battle();
   };
-  const battle=()=>{energy=[100,100];shields=[0,0];comboStacks=[0,0];weakened=[0,0];turn=0;ended=false;const selected=chosen.map(i=>powers[i]);const supersPicked=chosenSup.map(i=>supers[i]);const renderBattle=()=>{root.innerHTML=`
+  const battle=()=>{energy=[100,100];shields=[0,0];comboStacks=[0,0];weakened=[0,0];turn=0;ended=false;const selected=chosen.map(i=>powers[i]);const supersPicked=chosenSup.map(i=>supers[i]);const renderBattle=()=>{root._powerScene?.dispose();root.innerHTML=`
     <header class="power-top"><button class="back-btn" id="powerExit">خروج</button><div><div class="eyebrow">POWER BATTLE ARENA</div><h1>نبرد شروع شد!</h1></div><div class="live-pill">TURN ${turn+1}</div></header>
-    <div class="combatants"><div class="fighter"><img class="power-combatant-portrait" src="${characterPortrait(playerCharacter)}" alt="${escapeHtmlText(playerCharacter.name)}"><strong>${escapeHtmlText(playerCharacter.name)}</strong><small>${escapeHtmlText(playerCharacter.ability.name)}</small><div class="energy"><i style="width:${energy[0]}%"></i></div><b>${energy[0]} انرژی · سپر ${shields[0]}</b></div><div class="versus">VS</div><div class="fighter"><img class="power-combatant-portrait" src="${characterPortrait(opponentCharacter)}" alt="${escapeHtmlText(opponentCharacter.name)}"><strong>${escapeHtmlText(opponentCharacter.name)}</strong><small>${escapeHtmlText(opponentCharacter.ability.name)}</small><div class="energy enemy"><i style="width:${energy[1]}%"></i></div><b>${energy[1]} انرژی · سپر ${shields[1]}</b></div></div>
+    <div id="powerThreeStage" class="power-three-stage" aria-label="میدان سه‌بعدی نبرد"></div><div class="combatants"><div class="fighter"><img class="power-combatant-portrait" src="${characterPortrait(playerCharacter)}" alt="${escapeHtmlText(playerCharacter.name)}"><strong>${escapeHtmlText(playerCharacter.name)}</strong><small>${escapeHtmlText(playerCharacter.ability.name)}</small><div class="energy"><i style="width:${energy[0]}%"></i></div><b>${energy[0]} انرژی · سپر ${shields[0]}</b></div><div class="versus">VS</div><div class="fighter"><img class="power-combatant-portrait" src="${characterPortrait(opponentCharacter)}" alt="${escapeHtmlText(opponentCharacter.name)}"><strong>${escapeHtmlText(opponentCharacter.name)}</strong><small>${escapeHtmlText(opponentCharacter.ability.name)}</small><div class="energy enemy"><i style="width:${energy[1]}%"></i></div><b>${energy[1]} انرژی · سپر ${shields[1]}</b></div></div>
     <h3>${selectedMode==='duo'?(turn%2===0?'نوبت بازیکن اول':'نوبت بازیکن دوم'):'کارت‌های تو — یکی را انتخاب کن'}</h3><div class="battle-hand">${selected.map((p,i)=>`<button class="power-card" data-play="${i}" ${ended?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
     <h3>ابرقدرت‌های ویژه</h3><div class="battle-hand">${supersPicked.map((p,i)=>`<button class="super-card" data-ultimate="${i}" ${ended?'disabled':''}><span>${p[0]}</span><strong>${p[1]}</strong><small>${p[2]}</small></button>`).join('')}</div>
     <p class="battle-log" id="battleLog">${ended?(energy[0]===energy[1]?'مساوی!':energy[0]>energy[1]?'بازیکن اول برنده شد!':'بازیکن دوم برنده شد!'):(selectedMode==='duo'?(turn%2===0?'بازیکن اول، کارت خود را انتخاب کن.':'بازیکن دوم، کارت خود را انتخاب کن.'):'نوبت توست؛ کارتت را انتخاب کن.')}</p>
     <button class="action-btn primary" id="battleAgain">${ended?'دوباره بازی کن':'شروع دوباره نبرد'}</button>`;
+    try{root._powerScene=mountPowerBattleScene($('#powerThreeStage'),turn)}catch(sceneError){console.warn('POWER BATTLE 3D scene fallback:',sceneError)}
     $('#powerExit').onclick=()=>draw();$('#battleAgain').onclick=()=>{if(ended){round++;battle()}else{energy=[100,100];shields=[0,0];comboStacks=[0,0];weakened=[0,0];turn=0;renderBattle()}};
     root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playCard(+b.dataset.play,false));
     root.querySelectorAll('[data-ultimate]').forEach(b=>b.onclick=()=>playCard(+b.dataset.ultimate,true));
