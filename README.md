@@ -23,3 +23,10 @@ Enable GitHub Actions as the Pages deployment source in **Settings → Pages**. 
 
 ## Important
 This is an incremental game project. The launcher and first motion prototype are the foundation; the 15 games will receive their own mechanics, environments, scoring, and balancing in subsequent milestones. POWER BATTLE is a separate game and is not included as a Motion Arcade mode.
+
+## Latest Android camera and arena update
+- Camera access is requested before loading the pose model, so a model/CDN failure cannot prevent the permission prompt from appearing.
+- Pose detection retries on CPU if GPU delegate initialization fails.
+- The motion games now use an immersive full-screen arena with a top HUD for lives, score, timer, stage and player/robot score.
+- The camera stream is kept as a hidden tracking source while the tracked body avatar is drawn across the main arena, not in a small camera tile.
+- This update still requires on-device camera and gameplay verification after installing the new APK.
