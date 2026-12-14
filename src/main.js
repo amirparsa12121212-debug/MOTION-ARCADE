@@ -7,6 +7,7 @@ import { ReactionGame } from './games/reaction-game.js';
 import { PenaltyKingGame } from './games/penalty-king.js';
 import { MotionArcadeGame } from './games/motion-arcade.js';
 import { BoxingGame } from './games/boxing-game.js';
+import { Arena3D } from './games/arena-3d.js';
 
 const games = [
   ['⚽','فوتبال','Football','حرکت پا برای شوت به دروازه'],
@@ -143,6 +144,7 @@ function openGame(i){
 function launchGame(i,mode,players=[]){
   selectedGame=i;selectedMode=mode;selectedProfiles=players;
   $('#stageMain').dataset.game=String(i);
+  arena3d.setGame(i);
   $('#stageMain').classList.remove('boxing-pov','boxing-duo');
   $('#target').textContent=games[i][0];$('#target2').textContent=games[i][0];
   $('#stageTitle').textContent=games[i][1]+' • میدان اختصاصی';
@@ -162,6 +164,7 @@ $('#backBtn').onclick=()=>{stopGame();$('#playPanel').classList.add('hidden');$(
 $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
 const characterHub=mountCharacterSelect({games});
+const arena3d=new Arena3D($('#stageMain'));
 
 function escapeHtmlText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function describeFailure(error){
