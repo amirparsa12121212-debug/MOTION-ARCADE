@@ -26,7 +26,7 @@ const games = [
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
-let selectedGame = 10, selectedMode = 'solo', aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, lives=3, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
+let selectedGame = 10, selectedMode = 'solo', selectedProfiles = [], aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, lives=3, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
 const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
@@ -46,6 +46,7 @@ app.innerHTML=`
   <div class="hud-stat hidden" id="player2Stat"><small>امتیاز نفر دوم</small><b id="score2">0</b></div>
   <div class="hud-stat hidden" id="robotStat"><small>امتیاز ربات</small><b id="robotScore">0</b></div>
 </div>
+<div class="match-lineup" id="matchLineup" aria-live="polite"></div>
 <div class="game-stage">
   <div class="stage-main" id="stageMain">
     <canvas id="avatarLayer" aria-hidden="true"></canvas>
@@ -133,11 +134,15 @@ function openGame(i){
   $('#closeModeDialog').onclick=()=>dialog.remove();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove()});
   dialog.querySelectorAll('[data-pick-mode]').forEach(button=>button.onclick=()=>{
-    const mode=button.dataset.pickMode;dialog.remove();launchGame(i,mode);
+    const mode=button.dataset.pickMode;
+    dialog.remove();
+    characterHub.chooseMatchPlayers(mode,i,players=>launchGame(i,mode,players));
   });
 }
-function launchGame(i,mode){
-  selectedGame=i;selectedMode=mode;
+function launchGame(i,mode,players=[]){
+  selectedGame=i;selectedMode=mode;selectedProfiles=players;
+  const lineup=$('#matchLineup');
+  if(lineup)lineup.innerHTML=players.map((p,index)=>'<span class="lineup-player"><i style="--fighter-a:'+((p.character&&p.character.a)||'#4ce5e1')+';--fighter-b:'+((p.character&&p.character.b)||'#9275ff')+'">'+((p.character&&p.character.mark)||'P')+'</i><b>'+escapeHtmlText(p.name)+'</b><small>بازیکن '+(index+1)+'</small></span>').join('');
   characterHub.setGame(i);
   $('#gameTitle').textContent=games[i][1];$('#gameDesc').textContent=games[i][3];
   $('#playPanel').classList.remove('hidden');$('#playPanel').classList.add('arena-fullscreen');
@@ -153,6 +158,7 @@ $('#startBtn').onclick=()=>startGame();
 renderModes('#heroModes');renderGames();
 const characterHub=mountCharacterSelect({games});
 
+function escapeHtmlText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function describeFailure(error){
   if(error instanceof Error)return error.name+': '+(error.message||'بدون توضیح')+(error.cause?'; علت: '+describeFailure(error.cause):'');
   if(typeof Event!=='undefined'&&error instanceof Event){
