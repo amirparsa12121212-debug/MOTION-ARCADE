@@ -56,3 +56,22 @@ test('expired targets count as misses and reset the streak',()=>{
   assert.equal(game.snapshot().misses,1);
   assert.equal(game.snapshot().streak,0);
 });
+
+test('AI opponent owns an independent target and scores through the motion rules session',()=>{
+  const game=new MotionArcadeGame({gameIndex:0,random:()=>0.99});
+  game.start(1000);
+  const firstTarget={...game.snapshot().target};
+  assert.equal(game.updateAI(1100,'normal'),null);
+  const event=game.updateAI(2000,'normal');
+  assert.equal(event.type,'hit');
+  assert.equal(game.snapshot().hits,1);
+  assert.notDeepEqual(game.snapshot().target,firstTarget);
+});
+
+test('AI difficulty controls its reaction interval',()=>{
+  const easy=new MotionArcadeGame({gameIndex:10,random:()=>0.99});
+  const hard=new MotionArcadeGame({gameIndex:10,random:()=>0.99});
+  easy.start(1000);hard.start(1000);
+  assert.equal(easy.updateAI(1600,'easy'),null);
+  assert.equal(hard.updateAI(1600,'hard').type,'hit');
+});
