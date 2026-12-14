@@ -112,6 +112,26 @@ export class MotionArcadeGame {
     this.lastAt=now;
     return event;
   }
+  updateAI(now=0,difficulty='normal') {
+    if(!this.active)return null;
+    const profile={easy:{delay:1250,accuracy:.48},normal:{delay:850,accuracy:.70},hard:{delay:560,accuracy:.88}}[difficulty]||{delay:850,accuracy:.70};
+    if(!this.aiNextAt)this.aiNextAt=this.target.createdAt+profile.delay;
+    if(now<this.aiNextAt)return null;
+    const elapsed=Math.max(0,now-this.target.createdAt);
+    const success=this.random()<profile.accuracy;
+    let event;
+    if(success){
+      this.hits++;this.streak++;this.bestStreak=Math.max(this.bestStreak,this.streak);
+      this.score+=Math.max(30,100-Math.round(elapsed/35))+Math.min(40,this.streak*2);
+      event={type:'hit',score:this.score,streak:this.streak};
+    }else{
+      this.misses++;this.streak=0;event={type:'miss',score:this.score};
+    }
+    this.spawn(now);
+    this.aiNextAt=now+profile.delay;
+    return event;
+  }
+
   finish() { this.active=false;return this.snapshot(); }
   snapshot() {
     const attempts=this.hits+this.misses;
