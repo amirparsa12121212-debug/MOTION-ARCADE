@@ -331,3 +331,10 @@
  .arena-fullscreen .stage-main.duo-split .game-content{padding-top:48px}
  .arena-fullscreen .stage-main.duo-split .target-wrap{height:clamp(165px,27vh,220px)}
 }
+
+/* Independent first-person player movement pads */
+.duo-avatar-controls{display:flex;justify-content:space-between;align-items:end;gap:18px;width:100%;padding:12px 4px 4px;position:relative;z-index:5}
+.avatar-player-control{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:112px}
+.avatar-player-control>b{font-size:11px;letter-spacing:.08em;color:#d9faff;text-shadow:0 2px 8px #000}
+.duo-avatar-controls .avatar-player-control:nth-child(2)>b{color:#d9ccff}
+.duo-avatar-controls .avatar-stick{touch-action:none}
