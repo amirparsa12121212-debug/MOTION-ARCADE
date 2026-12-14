@@ -30,3 +30,5 @@ This is an incremental game project. The launcher and first motion prototype are
 - The motion games now use an immersive full-screen arena with a top HUD for lives, score, timer, stage and player/robot score.
 - The camera stream is kept as a hidden tracking source while the tracked body avatar is drawn across the main arena, not in a small camera tile.
 - This update still requires on-device camera and gameplay verification after installing the new APK.
+
+Build revision: camera retry and full-screen HUD fixes are included in this revision.
