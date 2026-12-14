@@ -32,7 +32,7 @@ export class BoxingGame {
     }
     const footL=point(pose,27),footR=point(pose,28);
     const oldFeet=this.lastFeet[index];
-    const step=footL&&footR&&oldFeet?dist(footL,oldFeet.left)+dist(footR,oldFeet.right):0;
+    const step=footL&&footR&&oldFeet?.left&&oldFeet?.right?dist(footL,oldFeet.left)+dist(footR,oldFeet.right):0;
     if(step>.025){const vertical=((footL.y-oldFeet.left.y)+(footR.y-oldFeet.right.y))/2;const stride=step>.08?.055:.025;this.distance=clamp(this.distance+(vertical<0?-stride:stride),.12,.88);}
     this.lastFeet[index]={left:footL,right:footR};
     this.last[index]=wristPoints;this.lastAt[index]=now;
