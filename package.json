@@ -14,7 +14,8 @@
   "dependencies": {
     "three": "^0.180.0",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "@mediapipe/tasks-vision": "^0.10.22"
   },
   "devDependencies": {
     "vite": "^7.1.7",
