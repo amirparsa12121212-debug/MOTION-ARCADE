@@ -465,12 +465,20 @@ function drawAvatar(poses){
   poses.forEach((pose,index)=>{
     const p={};[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>p[i]=point(pose,i));
     const shoulderL=p[11],shoulderR=p[12],hipL=p[23],hipR=p[24],nose=p[0];
+    const profile=selectedProfiles[index]?.character;
+    const wardrobeColors=[['#f5f7ff','#2675d8'],['#e9f4ff','#1b4e8a'],['#f5f7ff','#18a7a0'],['#ffb18b','#7c2539'],['#f2dfbd','#8c6336'],['#d9e8ff','#243d76'],['#f6f7ff','#d64a35'],['#e9f8ff','#286c9c'],['#e8eaff','#4c4a91'],['#f7e9c9','#b64b34'],['#dffcff','#237e9b'],['#eff7ff','#397fbb'],['#e7f2ff','#315f9d'],['#f8f2d9','#3f6b89']];
+    const kit=wardrobeColors[selectedGame]||['#dffcff','#287f9b'];
     const glow=ctx.createLinearGradient(0,0,w,h);
-    glow.addColorStop(0,index===0?'#62fff0':'#b99aff');glow.addColorStop(1,index===0?'#5c9dff':'#ff82c9');
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=glow;ctx.shadowColor=index===0?'#55f5e5':'#a78bfa';ctx.shadowBlur=22;
+    glow.addColorStop(0,profile?.a||kit[0]);glow.addColorStop(1,profile?.b||kit[1]);
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=glow;ctx.shadowColor=profile?.a||kit[1];ctx.shadowBlur=22;
     if(shoulderL&&shoulderR&&hipL&&hipR){
-      ctx.fillStyle=index===0?'rgba(75,230,220,.15)':'rgba(167,139,250,.15)';
+      ctx.fillStyle=glow;
+      ctx.globalAlpha=.72;
+      ctx.beginPath();ctx.moveTo(shoulderL.x-9,shoulderL.y-5);ctx.lineTo(shoulderR.x+9,shoulderR.y-5);ctx.lineTo(hipR.x+14,hipR.y+8);ctx.lineTo(hipL.x-14,hipL.y+8);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=.24;
+      ctx.fillStyle='#ffffff';
       ctx.beginPath();ctx.moveTo(shoulderL.x,shoulderL.y);ctx.lineTo(shoulderR.x,shoulderR.y);ctx.lineTo(hipR.x,hipR.y);ctx.lineTo(hipL.x,hipL.y);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=1;
       ctx.lineWidth=Math.max(8,w*.014);
       ctx.beginPath();ctx.moveTo((shoulderL.x+shoulderR.x)/2,(shoulderL.y+shoulderR.y)/2);ctx.lineTo((hipL.x+hipR.x)/2,(hipL.y+hipR.y)/2);ctx.stroke();
     }
@@ -484,6 +492,10 @@ function drawAvatar(poses){
       ctx.fillStyle=head;ctx.beginPath();ctx.arc(nose.x,nose.y,headRadius,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='#eaffff';ctx.lineWidth=2;ctx.stroke();
     }
+    if(selectedGame===3){
+      [15,16].forEach(i=>{if(p[i]){ctx.fillStyle=index===0?'#e95b4f':'#8b68e8';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.arc(p[i].x,p[i].y,Math.max(11,w*.018),0,Math.PI*2);ctx.fill();ctx.fillStyle='#f8f4ec';ctx.fillRect(p[i].x-7,p[i].y+7,14,7)}});
+    }
+    if(nose&&selectedProfiles[index]?.name){ctx.shadowBlur=12;ctx.fillStyle='#f4ffff';ctx.font='700 12px Vazirmatn, sans-serif';ctx.textAlign='center';ctx.fillText(selectedProfiles[index].name,nose.x,nose.y-28)}
     ctx.restore();
   });
   $('#frameGuide')?.classList.toggle('ready',poses.length>0);if(poses.length)$('#stageText').textContent='بدن شناسایی شد! حرکت کن و هدف‌ها را بگیر.';
