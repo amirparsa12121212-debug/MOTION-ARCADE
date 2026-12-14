@@ -74,10 +74,10 @@ export class PlayerTracker {
 
   update(poses,now=0) {
     const detections=orderPlayers(poses).slice(0,this.maxPlayers);
+    const retained=this.tracks.filter(track=>now-track.lastSeen<=this.graceMs);
     const candidates=[];
-    for(let ti=0;ti<this.tracks.length;ti++) {
-      const track=this.tracks[ti];
-      if(now-track.lastSeen>this.graceMs) continue;
+    for(let ti=0;ti<retained.length;ti++) {
+      const track=retained[ti];
       for(let di=0;di<detections.length;di++) {
         const d=detections[di];
         candidates.push({ti,di,distance:Math.hypot(track.center.x-d.center.x,track.center.y-d.center.y)});
@@ -88,14 +88,16 @@ export class PlayerTracker {
     for(const pair of candidates) {
       if(pair.distance>this.maxDistance||usedTracks.has(pair.ti)||usedDetections.has(pair.di)) continue;
       usedTracks.add(pair.ti);usedDetections.add(pair.di);
-      matched.set(pair.di,this.tracks[pair.ti].id);
+      matched.set(pair.di,retained[pair.ti].id);
     }
-    const next=[];
+    const updatedTracks=retained.map(track=>({...track}));
     detections.forEach((d,index)=>{
       const id=matched.has(index)?matched.get(index):this.nextId++;
-      next.push({id,landmarks:d.landmarks,center:d.center,lastSeen:now});
+      const existing=updatedTracks.find(track=>track.id===id);
+      const next={id,landmarks:d.landmarks,center:d.center,lastSeen:now};
+      if(existing) Object.assign(existing,next); else updatedTracks.push(next);
     });
-    this.tracks=next;
-    return [...next].sort((a,b)=>a.id-b.id);
+    this.tracks=updatedTracks;
+    return detections.map((d,index)=>this.tracks.find(track=>track.id===(matched.get(index)??this.tracks.find(t=>t.lastSeen===now&&t.center===d.center)?.id))).filter(Boolean).sort((a,b)=>a.id-b.id);
   }
 }
