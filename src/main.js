@@ -236,7 +236,7 @@ function boxingControls(){if(selectedMode==='duo')return '<div class="touch-pad 
 function penaltyControls(){return '<div class="touch-pad"><button data-action="shoot">⚽ شوت</button><button data-action="keeper-left">↙ مهار چپ</button><button data-action="keeper-center">⬆ مهار وسط</button><button data-action="keeper-right">↗ مهار راست</button></div>'}
 function registerTap(event,player=0){
  if(!running)return;
- const rect=$('#stageMain').getBoundingClientRect();let localX=(event.clientX-rect.left)/rect.width;const localY=(event.clientY-rect.top)/rect.height;if(selectedMode==='duo')localX=player===0?localX*2:(localX-.5)*2;const point={x:Math.max(0,Math.min(1,localX)),y:Math.max(0,Math.min(1,localY))};
+ const surface=$('#target').closest('.target-wrap')||$('#stageMain');const rect=surface.getBoundingClientRect();let localX=(event.clientX-rect.left)/rect.width;const localY=(event.clientY-rect.top)/rect.height;if(selectedMode==='duo')localX=player===0?localX*2:(localX-.5)*2;const point={x:Math.max(0,Math.min(1,localX)),y:Math.max(0,Math.min(1,localY))};
  if(selectedGame===3){boxingAction(player,'punch');return}
  if(selectedGame===14){if(selectedMode==='duo'&&player===1){penaltyGame?.setKeeperPosition(point);$('#stageText').textContent='دروازه‌بان موقعیت خود را انتخاب کرد.'}else{penaltyAim=point;penaltyGame?.setAim(point);$('#stageText').textContent='نشانه انتخاب شد؛ حالا دکمه شوت را بزن.'}return}
  const game=player===0?motionGame1:motionGame2;
@@ -294,7 +294,7 @@ function gameTick(){
 $('#stageMain').addEventListener('pointerdown',event=>{
  if(!running||event.target.closest('button'))return;
  const rect=$('#stageMain').getBoundingClientRect();const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
- const player=selectedMode==='duo'&&point.x>.5?1:0;registerTap(event,player);
+ const stageRect=$('#stageMain').getBoundingClientRect();const player=selectedMode==='duo'&&event.clientX>stageRect.left+stageRect.width*.5?1:0;registerTap(event,player);
 });
 $('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left' ? .18 : action==='keeper-right' ? .82 : .5;penaltyGame?.setKeeperPosition({x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
 setInterval(gameTick,80);
