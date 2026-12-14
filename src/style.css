@@ -172,3 +172,57 @@
 .power-arena .fighter{display:flex;flex-direction:column;align-items:center;gap:5px}
 .power-arena .fighter small{color:#76eadd;font-size:11px}
 @media(max-width:620px){.power-fighter-picks{grid-template-columns:1fr}.power-fighter-pick img{width:76px;height:90px;flex-basis:76px}.power-combatant-portrait{width:86px;height:100px;flex-basis:86px}}
+
+/* POWER BATTLE — cinematic arena presentation */
+#powerBattle{isolation:isolate;overflow:hidden}
+#powerBattle .power-stage{position:relative;max-width:1180px;margin:0 auto 22px;padding:24px;border:1px solid #6be9e54a;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#263e6c 0%,#101a32 58%,#090f20 100%);box-shadow:0 24px 70px #0006}
+#powerBattle .power-stage-glow{position:absolute;inset:-35% 20% auto;height:350px;background:radial-gradient(ellipse,#4be5e533,transparent 68%);pointer-events:none}
+#powerBattle .power-stage-select .power-fighter-picks{position:relative}
+#powerBattle .power-combat-stage{position:relative;max-width:1180px;min-height:clamp(360px,55vh,620px);margin:18px auto 26px;overflow:hidden;border:1px solid #7be8ff55;border-radius:30px;background:radial-gradient(ellipse at 50% 38%,#334c78 0%,#172746 42%,#080f20 100%);box-shadow:inset 0 0 90px #0009,0 28px 75px #0008;perspective:1000px}
+#powerBattle .power-combat-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,#8deeff0c 48%,transparent 72%),repeating-linear-gradient(90deg,transparent 0 79px,#ffffff08 80px 81px);pointer-events:none}
+#powerBattle .power-arena-light{position:absolute;width:42%;height:90%;top:-32%;filter:blur(30px);opacity:.28;pointer-events:none}
+#powerBattle .light-one{left:0;background:linear-gradient(180deg,#59f2ed,transparent);transform:rotate(22deg)}
+#powerBattle .light-two{right:0;background:linear-gradient(180deg,#ff7caa,transparent);transform:rotate(-22deg)}
+#powerBattle .power-arena-floor{position:absolute;left:8%;right:8%;bottom:-35%;height:66%;border-radius:50%;border:2px solid #76eaff77;background:repeating-radial-gradient(ellipse at center,#1d4260 0 2px,#142744 3px 34px,#0b172a 36px 62px);box-shadow:0 -8px 45px #4be5e533;transform:rotateX(68deg);transform-origin:center top}
+#powerBattle .power-duel{position:absolute;inset:28px 5% 52px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:clamp(12px,4vw,48px)}
+#powerBattle .power-fighter{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;height:100%;padding:12px 10px 0;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(180deg,#0a142a33,#0a122a99);backdrop-filter:blur(5px);transition:transform .35s,filter .35s}
+#powerBattle .power-fighter.is-active{border-color:#72fff0aa;box-shadow:0 0 35px #43f0e533;transform:translateY(-8px) scale(1.025)}
+#powerBattle .power-fighter-full{display:block;width:auto;height:clamp(170px,32vh,300px);max-width:80%;object-fit:contain;filter:drop-shadow(0 18px 22px #0009);transform:translateY(3px);animation:powerFloat 3.6s ease-in-out infinite}
+#powerBattle .fighter-side-1 .power-fighter-full{animation-delay:-1.8s}
+#powerBattle .fighter-nameplate{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#powerBattle .fighter-nameplate small{font-size:10px;letter-spacing:2px;color:#8cefe9}
+#powerBattle .fighter-nameplate b{font-size:clamp(13px,2vw,18px);color:#fff}
+#powerBattle .fighter-skill-tag{position:relative;z-index:3;margin:7px 0;padding:5px 12px;border:1px solid #6be9e555;border-radius:999px;background:#081729dd;color:#9ff9ee;font-size:11px}
+#powerBattle .power-meter{position:relative;z-index:3;width:min(100%,240px);height:12px;border:1px solid #ffffff2a;border-radius:99px;background:#030916;overflow:hidden}
+#powerBattle .power-meter-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2bd9b5,#b2ff8a);box-shadow:0 0 16px #52efc777;transition:width .45s}
+#powerBattle .enemy-meter{background:linear-gradient(90deg,#ff9a70,#ff4b80);box-shadow:0 0 16px #ff5b8c77}
+#powerBattle .power-stats{position:relative;z-index:3;display:flex;justify-content:center;gap:18px;margin:7px 0 0;color:#b9c9e6;font-size:11px}
+#powerBattle .power-stats b{color:#fff}
+#powerBattle .power-vs-mark{position:relative;z-index:4;align-self:center;color:#fff;font-size:clamp(28px,5vw,54px);font-weight:1000;font-style:italic;text-shadow:0 0 20px #72fff0,0 0 48px #6c78ff;animation:powerPulse 2.2s ease-in-out infinite}
+#powerBattle .power-round-label{position:absolute;right:18px;top:15px;color:#9eb8dc;font-size:10px;letter-spacing:3px}
+#powerBattle .power-battle-console{max-width:1180px;margin:0 auto;padding:18px;border:1px solid #ffffff1b;border-radius:24px;background:linear-gradient(145deg,#172744ed,#0a1428f5);box-shadow:0 18px 48px #0006}
+#powerBattle .power-turn-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 15px;border:1px solid #66eadd44;border-radius:14px;background:#0d2435}
+#powerBattle .power-turn-banner b{color:#9ff9ed;font-size:16px}
+#powerBattle .power-turn-banner span{color:#aabbd6;font-size:12px}
+#powerBattle .power-battle-console h3{margin:18px 0 10px}
+#powerBattle .power-battle-console .battle-hand{max-width:none;grid-template-columns:repeat(5,minmax(0,1fr))}
+#powerBattle .power-battle-console .power-card,#powerBattle .power-battle-console .super-card{min-height:115px}
+#powerBattle .power-battle-console button:disabled{opacity:.3;filter:grayscale(.65)}
+#powerBattle .power-battle-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:#aabbd6;font-size:11px}
+#powerBattle .battle-log{max-width:none;margin:16px 0;background:#0c1a30;border-color:#65eadf55;line-height:1.9}
+#powerBattle .power-fighter-pick{background:linear-gradient(145deg,#172b48dd,#10182df2)}
+#powerBattle .power-fighter-pick img{width:96px;height:112px;object-fit:cover}
+@keyframes powerFloat{0%,100%{transform:translateY(3px)}50%{transform:translateY(-8px)}}
+@keyframes powerPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@media(max-width:680px){
+ #powerBattle .power-stage{padding:14px}
+ #powerBattle .power-combat-stage{min-height:380px;border-radius:20px}
+ #powerBattle .power-duel{inset:44px 8px 38px;gap:5px}
+ #powerBattle .power-fighter{padding:8px 4px 0;border-radius:14px}
+ #powerBattle .power-fighter-full{height:clamp(150px,27vh,225px);max-width:94%}
+ #powerBattle .fighter-skill-tag{font-size:9px;padding:4px 7px}
+ #powerBattle .power-stats{gap:7px;font-size:9px}
+ #powerBattle .power-battle-console{padding:12px}
+ #powerBattle .power-battle-console .battle-hand{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #powerBattle .power-vs-mark{font-size:25px}
+}
