@@ -151,3 +151,12 @@
 .arena-fullscreen .stage-main[data-game="11"] .target,
 .arena-fullscreen .stage-main[data-game="12"] .target,
 .arena-fullscreen .stage-main[data-game="13"] .target{position:absolute;z-index:5;display:grid;place-items:center;backdrop-filter:blur(2px)}
+
+
+/* Per-game Three.js arena: independent 3D geometry under live motion avatars. */
+.arena-fullscreen .stage-main{isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#183e59 0%,#101b36 52%,#070d1d 100%)}
+.arena-3d-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.92}
+.arena-fullscreen .stage-main:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#07101a22 0%,transparent 38%,#050a19aa 100%)}
+.arena-fullscreen #avatarLayer{z-index:2}
+.arena-fullscreen .frame-guide{z-index:3}
+.arena-fullscreen .game-content{z-index:4}
