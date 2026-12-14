@@ -9,7 +9,7 @@ const DIFFICULTY=Object.freeze({
 /**
  * Penalty King rules engine.
  * Coordinates are normalized to the goal view: x=0..1 (left to right),
- * y=0..1 (top to bottom). The camera adapter supplies aim and keeper points.
+ * y=0..1 (top to bottom). Touch controls supply aim and keeper points.
  */
 export class PenaltyKingGame {
   constructor({mode='solo',difficulty='normal',random=Math.random,shotsPerRound=5,minKickSpeed=0.65}={}) {
