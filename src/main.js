@@ -184,7 +184,6 @@ function drawAvatar(poses){
   poses.forEach((pose,index)=>{
     const p={};[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>p[i]=point(pose,i));
     const shoulderL=p[11],shoulderR=p[12],hipL=p[23],hipR=p[24],nose=p[0];
-    const hue=index===0?178:258;
     const glow=ctx.createLinearGradient(0,0,w,h);
     glow.addColorStop(0,index===0?'#62fff0':'#b99aff');glow.addColorStop(1,index===0?'#5c9dff':'#ff82c9');
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=glow;ctx.shadowColor=index===0?'#55f5e5':'#a78bfa';ctx.shadowBlur=22;
@@ -200,7 +199,7 @@ function drawAvatar(poses){
     [11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if(p[i]){ctx.beginPath();ctx.arc(p[i].x,p[i].y,Math.max(4,w*.006),0,Math.PI*2);ctx.fill()}});
     if(nose){const headRadius=Math.max(13,Math.hypot((shoulderL?.x??nose.x+30)-(shoulderR?.x??nose.x-30),(shoulderL?.y??nose.y)-(shoulderR?.y??nose.y))*.19);
       const head=ctx.createRadialGradient(nose.x-headRadius*.3,nose.y-headRadius*.35,2,nose.x,nose.y,headRadius);
-      head.addColorStop(0,'#ffffff');head.addColorStop(.35,glow.getColorAt? '#6fffea': '#6fffea');head.addColorStop(1,index===0?'#247eae':'#6945a7');
+      head.addColorStop(0,'#ffffff');head.addColorStop(.35,index===0?'#6fffea':'#e0c8ff');head.addColorStop(1,index===0?'#247eae':'#6945a7');
       ctx.fillStyle=head;ctx.beginPath();ctx.arc(nose.x,nose.y,headRadius,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='#eaffff';ctx.lineWidth=2;ctx.stroke();
     }
