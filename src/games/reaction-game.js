@@ -1,6 +1,5 @@
-import { pointInCircle } from '../core/pose-utils.js';
-
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const pointInCircle=(point,target,radius)=>Boolean(point&&target&&(point.x-target.x)**2+(point.y-target.y)**2<=radius**2);
 
 export class ReactionGame {
   constructor({random=Math.random,duration=30}={}) {
