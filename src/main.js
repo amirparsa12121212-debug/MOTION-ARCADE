@@ -150,7 +150,7 @@ function openGame(i){
 }function launchGame(i,mode,players=[]){
   selectedGame=i;selectedMode=mode;selectedProfiles=players;
   $('#stageMain').dataset.game=String(i);
-  arena3d.setGame(i);
+  arena3d.setGame(i);arena3d.setPlayerStyle(players[0]?.character?.a||'#1678df');
   $('#stageMain').classList.remove('boxing-pov','boxing-duo');
   $('#target').textContent=games[i][0];$('#target2').textContent=games[i][0];
   $('#stageTitle').textContent=games[i][1]+' • میدان اختصاصی';

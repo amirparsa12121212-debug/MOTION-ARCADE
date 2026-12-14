@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * Lightweight per-game 3D arena layer. It is decorative/game-space geometry,
- * while MediaPipe remains responsible for motion input and hit detection.
+ * Touch-controlled 3D game-space scenes; never accesses device camera hardware.
  */
 export class Arena3D {
   constructor(host) {
@@ -47,7 +47,7 @@ export class Arena3D {
   }
   clear(){while(this.world.children.length){const o=this.world.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}}
   setGame(index){
-    this.clear();this.gameIndex=index;
+    this.clear();this.playerAvatar=null;this.avatarLimbs=[];this.gameIndex=index;
     const floor=this.box(12,.12,12,0x111d37,0,-.08,0);
     floor.material.roughness=.88;
     for(let i=-5;i<=5;i++){
@@ -68,6 +68,11 @@ export class Arena3D {
         this.box(6,.08,3.8,0x176c72,0,.03,0);this.box(.06,.015,3.7,white,0,.09,0);this.box(5.8,.02,.035,white,0,.1,0);
         if(index===12){this.box(2.8,.22,1.55,0x2479a0,0,.25,0);this.box(.06,.5,.08,white,0,.58,0);this.sphere(.13,orange,1,.7,.5)}
         else {this.box(.05,.9,.08,white,0,.48,0);this.sphere(.16,orange,-1,.45,0)}break;
+      case 3: // boxing ring with ropes and punching bag
+        this.box(6,.08,5,0x263344,0,.03,0);
+        for(const y of [.55,1.05,1.55]){this.box(6,.055,.055,0xe34c62,0,y,-2.1);this.box(6,.055,.055,0xe34c62,0,y,2.1);this.box(.055,.055,4.2,0xe34c62,-3,y,0);this.box(.055,.055,4.2,0xe34c62,3,y,0)}
+        this.cylinder(.34,.28,1.25,0x202c42,1.8,1.05,-1.45);this.cylinder(.12,.12,.25,0xf4c95d,1.8,1.72,-1.45);
+        this.box(1.1,.08,.08,white,0,.08,0);break;
       case 4: // archery range
         this.box(5,.05,3,0x202c48,0,.02,0);for(let r=1.1;r>.12;r-=.22){const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(r,.045,8,64),this.material(r<.3?orange:cyan)),0,1.35,-2.2);ring.rotation.x=0}
         this.cylinder(.035,.035,1.4,white,0,.8,1.4);break;
@@ -89,13 +94,21 @@ export class Arena3D {
       case 9: // fruit slice garden
         this.box(6,.05,5,0x164b42,0,.02,0);for(let i=0;i<8;i++){const x=-2.3+(i%4)*1.5,z=-1.2+Math.floor(i/4)*2;this.cylinder(.045,.045,.8,0x397d55,x,.45,z);this.sphere(.32,[0xff536c,0xffb83f,0x62d98a,0xff6e3b][i%4],x,.95,z)}
         break;
+      case 10: // reaction training light pods
+        this.box(6,.05,4,0x101d36,0,.02,0);
+        for(let i=0;i<9;i++){const x=-2.2+(i%3)*2.2,z=-1.25+Math.floor(i/3)*1.25;const pod=this.add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.12,24),this.material(i%2?violet:cyan,.25,.25,i%2?violet:cyan)),x,.55,z);pod.rotation.x=Math.PI/2;this.sphere(.12,white,x,.62,z)}break;
       case 11: // catch zone
         this.box(5,.05,4,0x193b58,0,.02,0);for(let i=0;i<5;i++){this.sphere(.16,cyan,-2+i,1.1,-.8+(i%2)*1.4)}
         break;
       case 13: // target rush
         this.box(6,.05,4,0x202d4d,0,.02,0);for(let i=0;i<5;i++){const x=-2+i;const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(.35+i%2*.12,.055,8,32),this.material(i%2?violet:cyan)),x,.95,-1.5+(i%2));ring.rotation.y=.18}
         break;
-      default: // reaction / fallback arcade arena
+      case 15: // power battle energy arena
+        this.box(7,.08,7,0x171b3c,0,.03,0);
+        for(let i=0;i<3;i++){const ring=this.add(new THREE.Mesh(new THREE.TorusGeometry(1.2+i*.65,.035,8,72),this.material(i%2?violet:cyan,.4,.25,i%2?violet:cyan)),0,.12+i*.015,0);ring.rotation.x=Math.PI/2}
+        for(let i=0;i<8;i++){const a=i*Math.PI/4;this.cylinder(.16,.24,2.4,i%2?violet:cyan,Math.cos(a)*3,1.2,Math.sin(a)*3)}
+        this.sphere(.5,0x8b6cff,0,1.4,0);break;
+      default: // fallback arcade arena
         this.box(5,.05,4,0x1b2b4a,0,.02,0);for(let i=0;i<7;i++)this.sphere(.12+(i%3)*.06,i%2?cyan:violet,-2.5+(i%4)*1.65,.55+(i%3)*.55,-1+(i%2)*1.8);
     }
     this.createPlayerAvatar();
@@ -111,9 +124,10 @@ export class Arena3D {
       const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.34,3,6),skin);arm.position.set(side*.26,.91,0);arm.rotation.z=side*.16;avatar.add(arm);this.avatarLimbs.push(arm);
       const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.2),shoe);foot.position.set(side*.105,.08,.04);avatar.add(foot);
     }
-    this.playerAvatar=avatar;
+    this.playerAvatar=avatar;this.playerShirt=shirt;
   }
-  setPlayerInput(x=0,y=0){this.playerInput={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))}}
+  setPlayerInput(x=0,y=0){this.playerInput={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};if(Math.abs(x)+Math.abs(y)>.015){if(!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>this.render(t))}else if(this.frame){cancelAnimationFrame(this.frame);this.frame=0;this.render(performance.now())}}
+  setPlayerStyle(color){if(this.playerShirt&&color)this.playerShirt.color.set(color)}
 
   resize(){
     if(!this.renderer||!this.host)return;
@@ -123,10 +137,10 @@ export class Arena3D {
   render(now=0){
     this.frame=0;if(!this.renderer||!this.visible||document.hidden)return;
     if(now-this.lastFrame<33){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
-    const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime;
-    this.world.rotation.y=Math.sin(t*.16)*.012;
-    if(this.playerAvatar){const input=this.playerInput||{x:0,y:0};this.playerAvatar.position.x=THREE.MathUtils.clamp(this.playerAvatar.position.x+input.x*dt*3.2,-4.8,4.8);this.playerAvatar.position.z=THREE.MathUtils.clamp(this.playerAvatar.position.z+input.y*dt*3.2,-4.7,4.7);this.avatarLimbs?.forEach((limb,i)=>limb.rotation.x=Math.sin(t*9+i*Math.PI)*Math.min(1,Math.hypot(input.x,input.y))*.55);this.playerAvatar.rotation.y=input.x*.28;}
-    this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(t=>this.render(t));
+    const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime,input=this.playerInput||{x:0,y:0},moving=Math.abs(input.x)+Math.abs(input.y)>.015;
+    if(this.playerAvatar){this.playerAvatar.position.x=THREE.MathUtils.clamp(this.playerAvatar.position.x+input.x*dt*3.2,-4.8,4.8);this.playerAvatar.position.z=THREE.MathUtils.clamp(this.playerAvatar.position.z+input.y*dt*3.2,-4.7,4.7);this.avatarLimbs?.forEach((limb,i)=>limb.rotation.x=moving?Math.sin(t*9+i*Math.PI)*Math.min(1,Math.hypot(input.x,input.y))*.55:0);this.playerAvatar.rotation.y=input.x*.28;}
+    this.renderer.render(this.scene,this.camera);
+    if(moving)this.frame=requestAnimationFrame(t=>this.render(t));
   }
   dispose(){
     cancelAnimationFrame(this.frame);document.removeEventListener('visibilitychange',this.visibilityHandler);this.visibilityObserver?.disconnect();this.resizeObserver?.disconnect();this.clear();this.renderer?.dispose();this.canvas.remove();this.renderer=null;
