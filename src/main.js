@@ -303,8 +303,10 @@ function gameTick(){
 }
 $('#stageMain').addEventListener('pointerdown',event=>{
  if(!running||selectedGame===0||event.target.closest('button'))return;
- const rect=$('#stageMain').getBoundingClientRect();const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
- const stageRect=$('#stageMain').getBoundingClientRect();const player=selectedMode==='duo'&&event.clientX>stageRect.left+stageRect.width*.5?1:0;registerTap(event,player);
+ const surface=$('#target').closest('.target-wrap')||$('#stageMain');
+ const rect=surface.getBoundingClientRect();
+ const player=selectedMode==='duo'&&event.clientX>rect.left+rect.width*.5?1:0;
+ registerTap(event,player);
 });
 $('#gameControls').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;const player=Number(button.dataset.player||0);if(action==='shoot')penaltyShoot();else if(action.startsWith('keeper-')){const x=action==='keeper-left' ? .18 : action==='keeper-right' ? .82 : .5;penaltyGame?.setKeeperPosition({x,y:.5});const keeper=penaltyRoles().keeper;placeTarget(keeper===0?'#target':'#target2',{x,y:.5});$('#stageText').textContent='دروازه‌بان در موقعیت '+action.replace('keeper-','')+' قرار گرفت.'}else boxingAction(player,action)});
 setInterval(gameTick,80);
