@@ -152,20 +152,22 @@ renderModes('#heroModes');renderGames();
 
 async function setupPose(){
   if(landmarker)return landmarker;
-  const wasmUrl=new URL('mediapipe/wasm/',document.baseURI).href;
-  const modelUrl=new URL('models/pose_landmarker_lite.task',document.baseURI).href;
+  const appRoot=new URL('./',window.location.href);
+  const wasmUrl=new URL('mediapipe/wasm/',appRoot).href;
+  const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
+    const modelResponse=await fetch(modelUrl,{cache:'force-cache'});
+    if(!modelResponse.ok)throw new Error('فایل مدل پیدا نشد (HTTP '+modelResponse.status+'): '+modelUrl);
+    const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
+    if(modelBytes.length<1000000)throw new Error('فایل مدل ناقص است: '+modelBytes.length+' بایت');
     const vision=await FilesetResolver.forVisionTasks(wasmUrl);
-    const options={baseOptions:{modelAssetPath:modelUrl},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5};
-    try{
-      landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'GPU'}});
-    }catch(gpuError){
-      landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'CPU'}});
-    }
+    const options={baseOptions:{modelAssetBuffer:modelBytes,delegate:'CPU'},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.45,minTrackingConfidence:.45};
+    landmarker=await PoseLandmarker.createFromOptions(vision,options);
     return landmarker;
   }catch(error){
     landmarker=null;
-    throw new Error('مدل آفلاین تشخیص بدن بارگذاری نشد: '+(error?.message||String(error)));
+    const detail=error?.message||String(error);
+    throw new Error('راه‌اندازی موتور تشخیص بدن ناموفق بود: '+detail);
   }
 }
 async function startGame(){
