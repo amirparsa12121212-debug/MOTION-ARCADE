@@ -170,7 +170,44 @@ function runPenaltyFrame(now){
 }
 function finishGame(){if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').disabled=false;$('#startBtn').textContent='شروع دوباره';return}const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
 function stopGame(){running=false;if(raf)cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#camera');if(v)v.srcObject=null;const p=$('#cameraPlaceholder');if(p)p.classList.remove('hidden');const s=$('#startBtn');if(s){s.disabled=false;s.textContent='فعال‌سازی دوربین و شروع'}smoothPlayers=[];smoothById.clear();playerTracker.reset()}
-function drawAvatar(poses){const canvas=$('#avatarLayer');const video=$('#camera');if(!canvas||!video)return;const w=video.clientWidth||640,h=video.clientHeight||360,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px'}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];for(const pose of poses){ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#63f7e8';ctx.shadowColor='#45f5e0';ctx.shadowBlur=15;for(const pair of links){const p=pose[pair[0]],q=pose[pair[1]];if(p&&q&&(p.visibility??1)>.45&&(q.visibility??1)>.45){ctx.beginPath();ctx.moveTo((1-p.x)*w,p.y*h);ctx.lineTo((1-q.x)*w,q.y*h);ctx.stroke()}}ctx.fillStyle='#f4ffff';for(const i of [0,11,12,15,16,27,28]){const p=pose[i];if(p&&(p.visibility??1)>.45){ctx.beginPath();ctx.arc((1-p.x)*w,p.y*h,i===0?9:5,0,Math.PI*2);ctx.fill()}}}$('#frameGuide')?.classList.toggle('ready',poses.length>0)}
+function drawAvatar(poses){
+  const canvas=$('#avatarLayer'),video=$('#camera');
+  if(!canvas||!video)return;
+  const w=video.clientWidth||640,h=video.clientHeight||360,dpr=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    canvas.style.width=w+'px';canvas.style.height=h+'px';
+  }
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const point=(pose,i)=>{const p=pose[i];return p&&(p.visibility??1)>.38?{x:(1-p.x)*w,y:p.y*h}:null};
+  const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+  poses.forEach((pose,index)=>{
+    const p={};[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>p[i]=point(pose,i));
+    const shoulderL=p[11],shoulderR=p[12],hipL=p[23],hipR=p[24],nose=p[0];
+    const hue=index===0?178:258;
+    const glow=ctx.createLinearGradient(0,0,w,h);
+    glow.addColorStop(0,index===0?'#62fff0':'#b99aff');glow.addColorStop(1,index===0?'#5c9dff':'#ff82c9');
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=glow;ctx.shadowColor=index===0?'#55f5e5':'#a78bfa';ctx.shadowBlur=22;
+    if(shoulderL&&shoulderR&&hipL&&hipR){
+      ctx.fillStyle=index===0?'rgba(75,230,220,.15)':'rgba(167,139,250,.15)';
+      ctx.beginPath();ctx.moveTo(shoulderL.x,shoulderL.y);ctx.lineTo(shoulderR.x,shoulderR.y);ctx.lineTo(hipR.x,hipR.y);ctx.lineTo(hipL.x,hipL.y);ctx.closePath();ctx.fill();
+      ctx.lineWidth=Math.max(8,w*.014);
+      ctx.beginPath();ctx.moveTo((shoulderL.x+shoulderR.x)/2,(shoulderL.y+shoulderR.y)/2);ctx.lineTo((hipL.x+hipR.x)/2,(hipL.y+hipR.y)/2);ctx.stroke();
+    }
+    ctx.lineWidth=Math.max(7,w*.012);
+    links.forEach(([a,b])=>{if(p[a]&&p[b]){ctx.beginPath();ctx.moveTo(p[a].x,p[a].y);ctx.lineTo(p[b].x,p[b].y);ctx.stroke()}});
+    ctx.shadowBlur=12;ctx.fillStyle='#f4ffff';
+    [11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if(p[i]){ctx.beginPath();ctx.arc(p[i].x,p[i].y,Math.max(4,w*.006),0,Math.PI*2);ctx.fill()}});
+    if(nose){const headRadius=Math.max(13,Math.hypot((shoulderL?.x??nose.x+30)-(shoulderR?.x??nose.x-30),(shoulderL?.y??nose.y)-(shoulderR?.y??nose.y))*.19);
+      const head=ctx.createRadialGradient(nose.x-headRadius*.3,nose.y-headRadius*.35,2,nose.x,nose.y,headRadius);
+      head.addColorStop(0,'#ffffff');head.addColorStop(.35,glow.getColorAt? '#6fffea': '#6fffea');head.addColorStop(1,index===0?'#247eae':'#6945a7');
+      ctx.fillStyle=head;ctx.beginPath();ctx.arc(nose.x,nose.y,headRadius,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#eaffff';ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.restore();
+  });
+  $('#frameGuide')?.classList.toggle('ready',poses.length>0);
+}
 window.addEventListener('beforeunload',stopGame);
 
 // Decorative Three.js environment
