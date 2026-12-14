@@ -8,6 +8,8 @@ import { PenaltyKingGame } from './games/penalty-king.js';
 import { MotionArcadeGame } from './games/motion-arcade.js';
 import { BoxingGame } from './games/boxing-game.js';
 import { Arena3D } from './games/arena-3d.js';
+import { CHARACTERS } from './core/character-roster.js';
+import { characterPortrait } from './core/character-portrait.js';
 
 const games = [
   ['⚽','فوتبال','Football','حرکت پا برای شوت به دروازه'],
@@ -34,7 +36,7 @@ app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
 <header class="topbar"><div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">MOTION ARCADE</div><div class="brand-sub">MOVE • PLAY • COMPETE</div></div></div><div class="live-pill">● ARCADE SYSTEM ONLINE</div></header>
 <section class="hero"><div><div class="eyebrow">THE NEXT LEVEL OF ACTIVE PLAY</div><h1>فقط بازی نکن؛<br><span>حرکت کن و برنده شو.</span></h1><p>با دوربین گوشی بازی کن، حرکت‌هایت را به کنترل تبدیل کن و تجربه‌ای پرتحرک را روی صفحه بزرگ‌تر دنبال کن. آماده‌ای وارد میدان شوی؟</p><div class="modes" id="heroModes"></div></div><div class="hero-visual"><div class="orb"></div></div></section>
-<div class="section-head"><div><h2>مجموعه بازی‌ها</h2><p>۱۵ بازی حرکتی + POWER BATTLE • هر بازی با سه شیوه رقابت</p></div><span class="live-pill">16 EXPERIENCES</span></div>
+<div class="section-head"><div><h2>مجموعه بازی‌ها</h2><p>۱۶ بازی اختصاصی • هر بازی با سه شیوه رقابت</p></div><span class="live-pill">16 EXPERIENCES</span></div>
 <section class="game-grid" id="games"></section>
 <section class="panel hidden" id="playPanel">
 <div class="section-head"><div><div class="eyebrow">GAME SESSION</div><h2 id="gameTitle">میدان واکنش</h2><p id="gameDesc">با حرکت بدن، هدف درخشان را لمس کن.</p></div><button class="back-btn" id="backBtn">بازگشت به بازی‌ها ←</button></div>
@@ -64,7 +66,7 @@ app.innerHTML=`
 </div>
 <div class="arena-status" id="cameraStatus">وضعیت: دوربین خاموش است.</div>
 </section>
-<div class="footer">MOTION ARCADE • BUILT FOR MOVEMENT • POWER BATTLE IS A SEPARATE GAME</div>
+<div class="footer">MOTION ARCADE • BUILT FOR MOVEMENT • 16 UNIQUE MOTION GAMES</div>
 </main>`;
 const $=s=>document.querySelector(s);
 
@@ -196,8 +198,8 @@ async function setupPose(){
   if(landmarker)return landmarker;
   const appRoot=new URL('./',document.baseURI);
   // Normalize the directory once: MediaPipe's FilesetResolver appends its own slash.
-  const wasmUrl=new URL('mediapipe/wasm',appRoot).href;
-  const wasmDirectoryUrl=wasmUrl.endsWith('/')?wasmUrl:wasmUrl+'/';
+  const wasmUrl=new URL('mediapipe/wasm',appRoot).href.replace(/\/+$/,'');
+  const wasmDirectoryUrl=wasmUrl+'/';
   const modelUrl=new URL('models/pose_landmarker_lite.task',appRoot).href;
   try{
     const wasmJsUrl=new URL('vision_wasm_internal.js',wasmDirectoryUrl).href;
@@ -212,6 +214,7 @@ async function setupPose(){
     if(!wasmBinaryProbe.ok)throw new Error('فایل WASM موتور تشخیص پیدا نشد؛ HTTP '+wasmBinaryProbe.status+'؛ '+wasmBinaryUrl);
     const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
     if(modelBytes.length<1000000)throw new Error('فایل مدل ناقص است: '+modelBytes.length+' بایت');
+    // FilesetResolver appends the runtime filename; pass a normalized base without a trailing slash.
     const vision=await FilesetResolver.forVisionTasks(wasmUrl);
     try{
       landmarker=await PoseLandmarker.createFromModelBuffer(vision,modelBytes);
