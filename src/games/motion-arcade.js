@@ -11,7 +11,7 @@ export class MotionArcadeGame {
   }
   reset() {
     this.score=0;this.hits=0;this.misses=0;this.streak=0;this.bestStreak=0;
-    this.active=false;this.target=null;this.lastPose=null;this.lastAt=0;this.holdAt=0;this.expectedSide=1;
+    this.active=false;this.target=null;this.lastPose=null;this.lastAt=0;this.holdAt=0;this.expectedSide=1;this.aiNextAt=0;
   }
   start(now=0) { this.reset();this.active=true;this.lastAt=now;this.spawn(now);return this.snapshot(); }
   spawn(now) {
