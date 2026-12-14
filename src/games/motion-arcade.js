@@ -157,7 +157,7 @@ export class MotionArcadeGame {
     if(now<this.aiNextAt)return null;
     const elapsed=Math.max(0,now-this.target.createdAt);
     // Precision sports reward patient timing; reflex sports reward early reactions.
-    const earlyFactor=this.gameIndex===4||this.gameIndex===5?Math.min(1,elapsed/Math.max(1,delay)):Math.max(.55,1-elapsed/Math.max(1,this.target.expiresAt-this.target.createdAt));
+    const earlyFactor=this.gameIndex===4||this.gameIndex===5?Math.min(1,elapsed/Math.max(1,delay)):1;
     const success=this.random()<accuracy*earlyFactor;
     let event;
     if(success){
