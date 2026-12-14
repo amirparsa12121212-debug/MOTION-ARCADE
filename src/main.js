@@ -6,6 +6,7 @@ import { PlayerTracker, smoothLandmarks, handPoints } from './core/pose-utils.js
 import { ReactionGame } from './games/reaction-game.js';
 import { PenaltyKingGame } from './games/penalty-king.js';
 import { MotionArcadeGame } from './games/motion-arcade.js';
+import { BoxingGame } from './games/boxing-game.js';
 
 const games = [
   ['⚽','فوتبال','Football','حرکت پا برای شوت به دروازه'],
@@ -26,7 +27,7 @@ const games = [
   ['⚡','نبرد قدرت‌ها','POWER BATTLE','قدرت‌ها را انتخاب کن و در میدان رقابت کن']
 ];
 const modes = [{id:'solo',label:'تک‌نفره',sub:'SOLO'},{id:'duo',label:'دو نفره واقعی',sub:'2 PLAYERS'},{id:'ai',label:'رقابت با ربات',sub:'VS AI'}];
-let selectedGame = 10, selectedMode = 'solo', selectedProfiles = [], aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, lives=3, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
+let selectedGame = 10, selectedMode = 'solo', selectedProfiles = [], aiDifficulty = 'normal', landmarker, stream, running=false, raf=0, score=0, seconds=30, lives=3, timer=null, poseCount=0, aiScore=0, smoothPlayers=[], smoothById=new Map(), playerTracker=new PlayerTracker(), reactionPlayer1=null, reactionPlayer2=null, reactionAI=null, boxingGame=null, motionGame1=null, motionGame2=null, penaltyGame=null, lastFootPositions=[], aiNextAt=0;
 const app=document.querySelector('#app');
 app.innerHTML=`
 <canvas id="scene"></canvas><main class="shell">
@@ -244,7 +245,7 @@ async function startGame(){
     await video.play();
     $('#cameraStatus').textContent='دوربین روشن شد؛ در حال بارگذاری تشخیص بدن...';
     await setupPose();
-    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();motionGame1=selectedGame!==10&&selectedGame!==14?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){const detail=describeFailure(e);$('#cameraStatus').textContent=(stream?'دوربین روشن است؛ ':'دسترسی دوربین ناموفق بود؛ ')+detail;$('#stageText').textContent=detail+' اگر خطا مربوط به مجوز است، اجازهٔ دوربین را برای برنامه فعال کن؛ اگر مربوط به مدل یا WASM است، همین متن خطا را بفرست.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره'}}
+    running=true;score=0;aiScore=0;seconds=30;lives=3;$('#health').textContent='❤️❤️❤️';$('#level').textContent='01';smoothPlayers=[];smoothById.clear();playerTracker.reset();reactionPlayer1=new ReactionGame();reactionPlayer2=new ReactionGame();reactionAI=new ReactionGame();boxingGame=selectedGame===3?new BoxingGame({mode:selectedMode,difficulty:aiDifficulty}):null;motionGame1=selectedGame!==10&&selectedGame!==14&&selectedGame!==3?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;motionGame2=selectedMode==='duo'&&motionGame1?new MotionArcadeGame({gameIndex:selectedGame,difficulty:aiDifficulty}):null;penaltyGame=selectedGame===14?new PenaltyKingGame({mode:selectedMode,difficulty:aiDifficulty}):null;lastFootPositions=[];const now=performance.now();reactionPlayer1.start(now);reactionPlayer2.start(now);reactionAI.start(now);if(motionGame1)motionGame1.start(now);if(motionGame2)motionGame2.start(now);if(penaltyGame)penaltyGame.start(now);aiNextAt=now+(aiDifficulty==='easy'?1450:aiDifficulty==='hard'?520:900);$('#score').textContent='0';$('#score2').textContent='0';$('#robotScore').textContent='0';$('#time').textContent='30';$('#stageTitle').textContent='بازی شروع شد!';$('#stageText').textContent='هدف درخشان را با دست لمس کن. واکنش سریع‌تر امتیاز بیشتری می‌دهد؛ هدف‌ها جابه‌جا می‌شوند.';$('#startBtn').textContent='بازی در حال اجراست';$('#cameraStatus').textContent='دوربین فعال است؛ بازیکن را در کادر کامل نگه دار.';placeTarget('#target',motionGame1?.target||reactionPlayer1.target);placeTarget('#target2',selectedMode==='duo'?(motionGame2?.target||reactionPlayer2.target):reactionAI.target);timer=setInterval(()=>{if(!running)return;seconds--;$('#time').textContent=seconds;if(seconds<=0)finishGame()},1000);raf=requestAnimationFrame(trackFrame)}catch(e){const detail=describeFailure(e);$('#cameraStatus').textContent=(stream?'دوربین روشن است؛ ':'دسترسی دوربین ناموفق بود؛ ')+detail;$('#stageText').textContent=detail+' اگر خطا مربوط به مجوز است، اجازهٔ دوربین را برای برنامه فعال کن؛ اگر مربوط به مدل یا WASM است، همین متن خطا را بفرست.';$('#startBtn').disabled=false;$('#startBtn').textContent='تلاش دوباره'}}
 function placeTarget(selector,target){const el=$(selector);if(!el||!target)return;el.style.left=(target.x*100)+'%';el.style.top=(target.y*100)+'%';el.style.transform='translate(-50%,-50%)'}
 function trackFrame(){
   if(!running)return;
@@ -269,6 +270,7 @@ function trackFrame(){
       }else{
         $('#cameraStatus').textContent='ردیابی زنده فعال است • '+poseCount+' نفر شناسایی شدند.';
       }
+      if(selectedGame===3&&boxingGame){runBoxingFrame(now);raf=requestAnimationFrame(trackFrame);return}
       if(selectedGame===14&&penaltyGame){runPenaltyFrame(now);raf=requestAnimationFrame(trackFrame);return}
       if(selectedGame!==10&&motionGame1){runMotionFrame(now);raf=requestAnimationFrame(trackFrame);return}
       const hands1=handPoints(smoothPlayers[0]).map(hand=>({x:1-hand.x,y:hand.y}));
@@ -344,6 +346,76 @@ function runMotionFrame(now){
   const gamePrompts=['با حرکت سریع پا، توپ را به سمت دروازه بفرست.','دستت را به محل توپ در حال حرکت برسان و آن را مهار کن.','با حرکت سریع دست توپ را برگردان؛ سمت هدف عوض می‌شود.','با مشت کنترل‌شده به نشانگر درخشان ضربه بزن.','هر دو دست را نزدیک هم نگه دار و نشانه را روی هدف ثابت کن.','دستت را مثل پرتاب بولینگ حرکت بده و مسیر را تنظیم کن.','هر دو دست را بالای سر ببر و با حرکت رو به بالا شوت کن.','با ضربه سریع دست از بالای شانه توپ را بزن.','بدنت را به مسیر امنی که نشان داده می‌شود منتقل کن.','با حرکت سریع دست از روی هدف میوه‌ای عبور کن.','با دست هدف ظاهرشده را سریع لمس کن.','هر دو دست را دور توپ قرار بده تا آن را بگیری.','با حرکت سریع دست به هدف چپ و راست ضربه بزن.','با دست هدف درخشان را لمس کن و به هدف بعدی برو.'];
   $('#stageText').textContent=gamePrompts[selectedGame]||'حرکت کن و هدف را دنبال کن.';
 }
+function runBoxingFrame(now){
+  if(!boxingGame)return;
+  const state=boxingGame.update(smoothPlayers[0],smoothPlayers[1],now);
+  $('#score').textContent=state.score[0];
+  $('#score2').textContent=state.score[1];
+  if(selectedMode==='solo'){
+    $('#health').textContent='🎯 '+state.hits[0];
+    $('#stageTitle').textContent='کیسه بوکس';
+    $('#stageText').textContent='با دست‌ها مشت‌های سریع و کنترل‌شده بزن؛ برای جلو و عقب رفتن، در جای خود قدم بردار.';
+    drawBoxingPOV(smoothPlayers[0],state,now,false);
+  }else if(selectedMode==='ai'){
+    $('#health').textContent='❤ '+Math.ceil(state.health[0])+'٪';
+    $('#robotScore').textContent=Math.ceil(state.health[1])+'٪';
+    $('#stageTitle').textContent='مبارزه اول‌شخص';
+    $('#stageText').textContent='با قدم‌زدن درجا فاصله را تنظیم کن و با دست‌ها ضربه بزن؛ گارد ربات تغییر می‌کند.';
+    drawBoxingPOV(smoothPlayers[0],state,now,true);
+  }else{
+    $('#health').textContent='P1 '+Math.ceil(state.health[0])+'٪';
+    $('#robotScore').textContent='P2 '+Math.ceil(state.health[1])+'٪';
+    $('#stageTitle').textContent='مبارزه دونفره';
+    $('#stageText').textContent='هر بازیکن در یک سمت کادر بایستد؛ حرکت دست‌ها امتیاز و کاهش انرژی حریف را ثبت می‌کند.';
+    $('#stageMain').classList.remove('boxing-pov');
+  }
+  const last=state.events[state.events.length-1];
+  if(last){
+    if(last.type==='bag-hit')$('#cameraStatus').textContent='ضربه ثبت شد • قدرت '+last.power;
+    else if(last.type==='blocked')$('#cameraStatus').textContent='ضربه دفاع شد؛ گارد را تغییر بده.';
+    else if(last.type==='counter')$('#cameraStatus').textContent='ربات ضدحمله زد؛ فاصله را تنظیم کن.';
+    else $('#cameraStatus').textContent='ضربه موفق • '+(selectedMode==='duo'?'بازیکن '+(last.player+1):'بازیکن');
+  }
+  if(state.finished)finishGame();
+}
+function drawBoxingPOV(pose,state,now,opponent){
+  const canvas=$('#avatarLayer'),surface=$('#stageMain');
+  if(!canvas||!surface)return;
+  surface.classList.add('boxing-pov');
+  const w=surface.clientWidth||640,h=surface.clientHeight||480,dpr=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width='100%';canvas.style.height='100%'}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const pulse=1+Math.sin(now/260)*.025;
+  ctx.save();
+  ctx.strokeStyle='#6beee455';ctx.lineWidth=2;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w/2,h*.45,90+i*42,35+i*22,0,0,Math.PI*2);ctx.stroke()}
+  if(opponent){
+    const x=w*(state.aiGuard?.x||.5),y=h*(state.aiGuard?.y||.42);
+    ctx.shadowColor='#ff668c';ctx.shadowBlur=24;ctx.fillStyle='#542b55';ctx.beginPath();ctx.ellipse(x,y+30,42,60,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0b5a2';ctx.beginPath();ctx.arc(x,y-30,27,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ff557c';ctx.fillRect(x-48,y+4,30,22);ctx.fillRect(x+18,y+4,30,22);
+    ctx.fillStyle='#e7eaff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('AI OPPONENT',x,y-68);
+    ctx.fillStyle='#ff9ab3';ctx.fillRect(w*.18,h*.12,w*.64,7);ctx.fillStyle='#69f2df';ctx.fillRect(w*.18,h*.12,w*.64*(state.health[1]/100),7);
+  }else{
+    const x=w*.5,y=h*.35;
+    ctx.shadowColor='#f4a36a';ctx.shadowBlur=26;ctx.fillStyle='#9b5b39';
+    ctx.beginPath();ctx.moveTo(x-38,y-65);ctx.quadraticCurveTo(x,y-90,x+38,y-65);ctx.lineTo(x+31,y+105);ctx.quadraticCurveTo(x,y+125,x-31,y+105);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d89a68';ctx.fillRect(x-28,y-80,56,18);
+    ctx.fillStyle='#fff0d6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('PUNCHING BAG',x,y-104);
+  }
+  const left=pose?.[15],right=pose?.[16];
+  const drawGlove=(x,y,color)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(pulse,1);
+    ctx.shadowColor=color;ctx.shadowBlur=22;ctx.fillStyle=color;
+    ctx.beginPath();ctx.ellipse(0,0,Math.max(28,w*.055),Math.max(34,h*.075),-.18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f4f7ff';ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(-7,-10,10,14,-.3,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;ctx.fillStyle='#17233d';ctx.fillRect(-18,24,36,19);ctx.restore();
+  };
+  const gloveY=h*.82;
+  drawGlove(w*(left?clamp(1-left.x,.12,.88):.32),gloveY,'#24c9c1');
+  drawGlove(w*(right?clamp(1-right.x,.12,.88):.68),gloveY,'#6f83ff');
+  ctx.restore();
+}
 function runPenaltyFrame(now){
   const first=smoothPlayers[0],second=smoothPlayers[1];
   const wrists=handPoints(first);
@@ -377,7 +449,7 @@ function runPenaltyFrame(now){
   }else lastFootPositions[0]=null;
 }
 function loseLife(){if(lives<=0)return;lives=Math.max(0,lives-1);$('#health').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);if(lives===0&&running)finishGame()}
-function finishGame(){if(selectedGame!==14&&selectedGame!==10&&motionGame1){const result=motionGame1.finish();const second=motionGame2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان '+games[selectedGame][1];$('#stageText').textContent='امتیاز شما: '+result.score+' • دقت: '+result.accuracy+'٪ • بهترین زنجیره: '+result.bestStreak+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن';return}if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').disabled=false;$('#startBtn').textContent='شروع دوباره';return}const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
+function finishGame(){if(selectedGame===3&&boxingGame){const result=boxingGame.finish();stopGame();$('#stageTitle').textContent='پایان مسابقه بوکس';$('#stageText').textContent=selectedMode==='solo'?'ضربه‌های ثبت‌شده: '+result.hits[0]+' • امتیاز: '+result.score[0]:selectedMode==='duo'?'بازیکن اول: '+result.score[0]+' امتیاز • بازیکن دوم: '+result.score[1]+' امتیاز':'امتیاز شما: '+result.score[0]+' • انرژی ربات: '+result.health[1]+'٪';$('#startBtn').disabled=false;$('#startBtn').textContent='مسابقه دوباره';return}if(selectedGame!==14&&selectedGame!==10&&motionGame1){const result=motionGame1.finish();const second=motionGame2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان '+games[selectedGame][1];$('#stageText').textContent='امتیاز شما: '+result.score+' • دقت: '+result.accuracy+'٪ • بهترین زنجیره: '+result.bestStreak+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0):'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore):'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن';return}if(selectedGame===14&&penaltyGame){const result=penaltyGame.finish();stopGame();$('#stageTitle').textContent='پایان پنالتی کینگ';$('#stageText').textContent='گل‌ها: '+result.goals+' از '+result.shots+' • مهارها: '+result.saves+' • امتیاز: '+result.score;$('#startBtn').disabled=false;$('#startBtn').textContent='شروع دوباره';return}const result=reactionPlayer1?.finish();const second=reactionPlayer2?.finish();const robot=reactionAI?.finish();stopGame();$('#stageTitle').textContent='پایان بازی';$('#stageText').textContent='بازیکن اول: '+(result?.score??score)+' امتیاز • دقت '+(result?.accuracy??0)+'٪ • بهترین زنجیره '+(result?.bestStreak??0)+(selectedMode==='duo'?' | بازیکن دوم: '+(second?.score??0)+' امتیاز':'')+(selectedMode==='ai'?' | ربات: '+(robot?.score??aiScore)+' امتیاز':'');$('#startBtn').disabled=false;$('#startBtn').textContent='دوباره بازی کن'}
 function stopGame(){running=false;if(raf)cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#camera');if(v)v.srcObject=null;const p=$('#cameraPlaceholder');if(p)p.classList.remove('hidden');const s=$('#startBtn');if(s){s.disabled=false;s.textContent='فعال‌سازی دوربین و شروع'}smoothPlayers=[];smoothById.clear();playerTracker.reset()}
 function drawAvatar(poses){
   const canvas=$('#avatarLayer'),video=$('#camera'),surface=$('#stageMain');
