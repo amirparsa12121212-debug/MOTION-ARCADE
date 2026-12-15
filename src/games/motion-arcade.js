@@ -1,5 +1,7 @@
 const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
 const profiles={
+  0:{name:'football-training',radius:.16,life:2500,points:20,pattern:'court'},
+  1:{name:'goalkeeper-training',radius:.17,life:2100,points:24,pattern:'catch'},
   2:{name:'tennis',radius:.105,life:2200,points:18,pattern:'court'},
   4:{name:'archery',radius:.13,life:3400,points:24,pattern:'bullseye'},
   5:{name:'bowling',radius:.18,life:5000,points:12,pattern:'pins'},
