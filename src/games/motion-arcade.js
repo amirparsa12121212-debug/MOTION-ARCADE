@@ -3,6 +3,7 @@ const profiles={
   0:{name:'football-training',radius:.16,life:2500,points:20,pattern:'court'},
   1:{name:'goalkeeper-training',radius:.17,life:2100,points:24,pattern:'catch'},
   2:{name:'tennis',radius:.105,life:2200,points:18,pattern:'court'},
+  3:{name:'boxing-training',radius:.12,life:1000,points:10,pattern:'precision'},
   4:{name:'archery',radius:.13,life:3400,points:24,pattern:'bullseye'},
   5:{name:'bowling',radius:.18,life:5000,points:12,pattern:'pins'},
   6:{name:'basketball',radius:.15,life:2600,points:30,pattern:'hoop'},
