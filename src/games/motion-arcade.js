@@ -9,6 +9,7 @@ const profiles={
   7:{name:'volleyball',radius:.17,life:1800,points:22,pattern:'rally'},
   8:{name:'obstacle',radius:.2,life:1900,points:20,pattern:'lane'},
   9:{name:'fruit',radius:.14,life:1700,points:15,pattern:'fruit'},
+  10:{name:'reaction-training',radius:.12,life:3200,points:25,pattern:'precision'},
   11:{name:'catch',radius:.16,life:2100,points:18,pattern:'catch'},
   12:{name:'pingpong',radius:.1,life:1350,points:16,pattern:'table'},
   13:{name:'targetrush',radius:.11,life:2300,points:20,pattern:'precision'}
