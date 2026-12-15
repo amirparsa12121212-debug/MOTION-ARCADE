@@ -11,8 +11,11 @@ export class Arena3D {
     this.canvas.className='arena-3d-canvas';
     this.canvas.setAttribute('aria-hidden','true');
     host.prepend(this.canvas);
-    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,alpha:true,antialias:false,powerPreference:'low-power'});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
+    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    // Cap device resolution to keep modern phone rendering crisp without
+    // multiplying GPU work excessively on very dense displays.
+    this.pixelRatio=Math.min(window.devicePixelRatio||1,1.35);
+    this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(host.clientWidth||640,host.clientHeight||480,false);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.scene=new THREE.Scene();
@@ -187,7 +190,7 @@ export class Arena3D {
   }
   render(now=0){
     this.frame=0;if(!this.renderer||!this.visible||document.hidden)return;
-    if(now-this.lastFrame<33){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
+    if(now-this.lastFrame<15.5){this.frame=requestAnimationFrame(t=>this.render(t));return;}this.lastFrame=now;
     const dt=Math.min(.05,this.clock.getDelta()),t=this.clock.elapsedTime;
     for(let player=0;player<(this.mode==='duo'?2:1);player++){
       const input=this.playerInputs[player]||{x:0,y:0},camera=player===0?this.camera:this.camera2,hands=player===0?this.hands:this.hands2;
